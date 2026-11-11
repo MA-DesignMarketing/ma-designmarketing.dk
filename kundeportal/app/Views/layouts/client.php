@@ -1,0 +1,28 @@
+<?php
+declare(strict_types=1);
+
+require APP_ROOT . '/app/Views/partials/head.php';
+$currentPath = (new App\Core\Request())->path(); ?>
+<div class="portal-shell">
+  <aside class="sidebar">
+    <a class="brand" href="<?= e(url('/')) ?>" aria-label="MA Design & Marketing, forsiden"><?php require APP_ROOT . '/app/Views/partials/logo.php'; ?></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="portal-menu">Menu</button>
+    <nav id="portal-menu" class="portal-menu" aria-label="Hovedmenu">
+      <a href="<?= e(url('/')) ?>" <?= $currentPath === '/' ? 'aria-current="page"' : '' ?>>Overblik</a>
+      <?php foreach (App\Models\CompanyModule::LABELS as $key => [$label, $path]): ?>
+        <?php if (in_array($key, $modules, true)): ?>
+        <a href="<?= e(url($path)) ?>" <?= $currentPath === $path ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <?php endif; ?>
+      <?php endforeach; ?>
+      <a href="<?= e(url('/konto')) ?>">Din konto</a>
+      <?php if (!App\Core\Auth::isPreviewing()): ?><form action="<?= e(url('/logout')) ?>" method="post"><?= csrf_field() ?><button class="nav-logout" type="submit">Log ud</button></form><?php endif; ?>
+    </nav>
+    <p class="sidebar-note">Din digitale partner</p>
+  </aside>
+  <main id="main" class="portal-main" tabindex="-1">
+    <header class="page-header"><p class="eyebrow">DIN KUNDEPORTAL</p><p>Hej <?= e($user['name']) ?></p></header>
+    <?php require APP_ROOT . '/app/Views/partials/flash.php'; ?>
+    <?= $content ?>
+  </main>
+</div>
+</body></html>

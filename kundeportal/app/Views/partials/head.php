@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+
+?><!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><?= e($title ?? 'Din kundeportal') ?> · MA Design &amp; Marketing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= e(url('/assets/css/app.css')) ?>">
+<script src="<?= e(url('/assets/js/app.js')) ?>" defer></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Gå til indhold</a>
+
+<?php require APP_ROOT . '/app/Views/partials/preview-banner.php'; ?>
