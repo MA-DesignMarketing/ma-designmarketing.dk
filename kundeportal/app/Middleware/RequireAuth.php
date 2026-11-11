@@ -18,5 +18,8 @@ final class RequireAuth
             Session::flash('Vælg din egen adgangskode, før du fortsætter.');
             Response::redirect('/konto');
         }
+        if ($request->method() === 'GET' && !str_starts_with($request->path(), '/fil/') && !Auth::isPreviewing()) {
+            (new \App\Services\ApprovalService())->check($user['role'] === 'client' ? (int) $user['company_id'] : null);
+        }
     }
 }

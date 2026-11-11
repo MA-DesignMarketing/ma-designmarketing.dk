@@ -9,6 +9,6 @@ final class DashboardController
 {
     public function index(Request $request): void
     {
-        View::render('admin/dashboard', ['title' => 'Dit arbejdsrum', 'user' => Auth::user()], 'admin');
+        View::render('admin/dashboard', ['title' => 'Dit arbejdsrum', 'user' => Auth::user(), 'reviewPosts' => (new \App\Models\Post())->reviewDashboard()], 'admin');
     }
 }

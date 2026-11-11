@@ -4,11 +4,11 @@ Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetek
 
 ## Status og fasegrænse
 
-**Fase 1 er testet og godkendt af Emma. Fase 2 er implementeret:** admin kan oprette/redigere kunder og kundebrugere, aktivere moduler, sende velkomst-/adgangskodelinks og åbne “Se som kunde” med kun læseadgang. Kundernes fagmoduler og det samlede driftsdashboard er fortsat pladsholdere. Filer er stadig private, uden upload-/filudleveringsrute.
+**Fase 1–3 er godkendt. Fase 4 er implementeret:** contentplan med grid/kalender, opslagsdetaljer, kommentarer, kunde- og automatisk godkendelse, pillar-fordeling, adminredigering og sortering. Billeder/video udleveres nu via adgangskontrolleret `/fil/{id}`. Upload og contentbankens øvrige funktioner kommer i fase 5.
 
-**Der er ingen databaseændringer i fase 2.** En database oprettet med fase 1-skemaet kan bruges direkte. Importér ikke schema/seed igen i en eksisterende database. Din `config.php` skal bevares.
+**Opgradering fra fase 3:** tag en databasebackup, og importér kun `database/migrations/004_content_plan.sql` via phpMyAdmin i den eksisterende portal-database. Den tilføjer opslagsversioner og mailkøen uden at slette indhold. Kommer du fra fase 1/2, skal `003_meter_warnings.sql` også importeres først. Importér ikke hele schema/seed i en eksisterende database. Opdatér test og produktion separat før brug. Din `config.php` bevares. En ny installation bruger det samlede `schema.sql`.
 
-Fase 3–9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-2-test.md`.
+Fase 5–9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-4-test.md`.
 
 ## Lokal opsætning med MAMP og PhpStorm
 
@@ -18,7 +18,7 @@ Fase 3–9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeporta
 4. Importér først `database/schema.sql`, derefter `database/seed.sql` i denne database. Seed importeres kun én gang i en tom database og indeholder **kun fiktive testdata**. Datoer beregnes ved import. Redigér/importér aldrig seed på produktion.
 5. Kopiér `config/config.example.php` til `config/config.php`. Udfyld databaseværdier, og sæt `base_url` til `http://localhost:8888`, `session_secure` til `false` **kun lokalt**, `debug` til `true`. MySQL-porten i MAMP er typisk 8889; brug din faktiske port. Brug `127.0.0.1` for TCP-forbindelse.
 6. Hvis portalen ligger i en undermappe, skal hele stien med i `base_url`, fx `http://localhost:8888/kundeportal/public`. Brug HTTPS og `session_secure=true`, hvis dit lokale miljø har TLS.
-7. Kopiér mapperne fra `database/fixtures/` til `storage/uploads/` (de er allerede kopieret i den leverede arbejdsmappe). Det er fire PNG-farveflader til test. Ingen virkelige kundebilleder. Disse filer bliver først synlige via adgangskontrolleret filudlevering i fase 5.
+7. Kopiér mapperne fra `database/fixtures/` til `storage/uploads/` (de er allerede kopieret i den leverede arbejdsmappe). Det er fire PNG-farveflader til test. Ingen virkelige kundebilleder. Disse filer kan fra fase 4 vises via adgangskontrolleret filudlevering på opslag, som de er knyttet til.
 8. Giv PHP skriveadgang til `storage/logs/` og `storage/uploads/`, fx ejerskab svarende til webserveren. Brug ikke chmod 777. Config skal kun kunne læses af den nødvendige serverbruger.
 9. Åbn `/login`. I PhpStorm: **Settings → PHP → CLI Interpreter** → vælg MAMPs PHP, fx `/Applications/MAMP/bin/php/php8.x.x/bin/php`. Brug MAMPs URL i browseren; PhpStorms indbyggede preview kræver sin egen PHP-opsætning og er ikke den samme server.
 
@@ -51,7 +51,7 @@ Upload en separat kopi til **test.ma-designmarketing.dk** med **egen database, c
 
 ### Valgfrit cron-job
 
-`bin/cron.php` er kun til CLI og udfører endnu ingen opgaver. Automatisk godkendelse og påmindelser implementeres i senere faser. Et fremtidigt cron-job skal bruge samme config og aldrig ligge offentligt. Løsningen skal fortsat virke uden cron via sidevisninger.
+`bin/cron.php` er kun til CLI og kontrollerer forbrugsadvarsler hos aktive kunder med aftalemodulet slået til. Hvis dit miljø tilbyder PHP-cron, kan det køres fx hvert kvarter med den rigtige PHP-sti og portalens eksisterende config. Scriptet kan sende rigtige mails, så test altid med separat config/database og mail-capture først. Der kræves ikke cron på one.com: advarsler kontrolleres også ved kundens overblik/aftale, ved adminvisning af målere/timer og efter ændringer i forbrug/målere. Cron kontrollerer også automatisk godkendelse og forsøger igen med fejlede opslagsmails. Automatikken kører desuden ved almindelige, autentificerede HTML-sidevisninger. Den kører ikke på filrequests, HEAD eller under “Se som kunde”. Cron-filen må aldrig flyttes ind i public/.
 
 ## Sikkerhedsmodel
 
@@ -64,7 +64,7 @@ Upload en separat kopi til **test.ma-designmarketing.dk** med **egen database, c
 - Minimum 10 Unicode-tegn; højst 72 bytes, så bcrypt ikke ignorerer slutningen af adgangskoden. `password_hash()` / `password_verify()`. Seed-brugere skal skifte kode.
 - Alle POST-requests CSRF-kontrolleres før routing. Logout er kun POST. HTML-data escapes via `e()`; færdigrenderet skabelonindhold og `csrf_field()` er de eneste tilsigtede HTML-fragmenter. Mail er ren tekst.
 - Fejl logges i privat storage. `debug=false` viser kun dansk fejltekst og en reference. Login-, konto- og token-sider er `no-store`, `noindex` og `Referrer-Policy: no-referrer`. CSP begrænser ressourcer til egen origin og Google Fonts.
-- Alle DB-tidspunkter og seed-data bruger UTC. Lokal visning og kommende kalendermåneder skal konvertere via Europe/Copenhagen. Gem ikke lokal sommertid som UTC.
+- Alle DB-tidspunkter og seed-data bruger UTC. Lokal visning og kalendermåneder konverteres via Europe/Copenhagen. Manuelle registreringers entry_date er en dansk kalenderdato, ikke et UTC-tidspunkt. Gem ikke lokal sommertid som UTC.
 
 ## Test af fase 1
 
@@ -90,7 +90,7 @@ Gennemfør også denne browsertest med MAMP/Apache:
 7. Åbn desktop og mobil (fx 390 px), brug Tab og Enter til alle formularer og menuen. Fokus skal være synligt; formularer virker uden JavaScript. Fejltekst må ikke afsløre SQL eller adgangskoder med `debug=false`.
 8. Udfør de direkte filadgangstests ovenfor på både korrekt document root og fallback-opsætning. Disse Apache-regler testes ikke af PHPs indbyggede udviklingsserver.
 
-Testresultater fra denne levering står i `docs/fase-1-test.md`. Integration og maillevering kræver et faktisk database-/mailmiljø; de er ikke dækket af et syntakstjek.
+Historiske resultater står i `docs/fase-1-test.md`; den aktuelle levering er dokumenteret i `docs/fase-3-test.md`. Integration og maillevering kræver et faktisk database-/mailmiljø; de er ikke dækket af et syntakstjek.
 
 ### Valgfri automatisk HTTP-test
 
@@ -114,7 +114,7 @@ Stop serveren efter testen. Routeren er kun et lokalt testværktøj; den bruger 
 
 Log ind som admin, og vælg **Kunder** i venstremenuen eller gå til `/admin/kunder`.
 
-1. **Opret kunde:** virksomhedsnavn, valgfrit CVR, kontakt-e-mail, aktiv-status, godkendelse og automatisk godkendelsestid. Et tomt timefelt slår automatisk godkendelse fra. Vælg de ønskede moduler. Overblik er altid tilgængeligt. Godkendelsesindstillingerne gemmes nu; selve flowet kommer i fase 4.
+1. **Opret kunde:** virksomhedsnavn, valgfrit CVR, kontakt-e-mail, aktiv-status, godkendelse og automatisk godkendelsestid. Et tomt timefelt slår automatisk godkendelse fra. Vælg de ønskede moduler. Overblik er altid tilgængeligt. Godkendelsesindstillingerne bruges fra fase 4 i contentplanens godkendelsesflow.
 2. **Brugere:** opret kundens bruger med navn og unik e-mail. Brugeren bliver altid kunde hos den valgte virksomhed; formularen kan ikke oprette en admin eller flytte en bruger til en anden kunde. En aktiv kunde/aktiv bruger udløser automatisk en velkomstmail med et engangslink, gyldigt i én time. Der sendes ingen adgangskode.
 3. **Redigér bruger:** ændringer afslutter brugerens eksisterende sessioner og ugyldiggør tidligere adgangskodelinks. Du kan deaktivere brugeren eller rette navn/e-mail. Virksomhedens kontakt-e-mail ændrer ikke brugernes loginadresser. Der sendes ikke automatisk en mail ved redigering; brug knappen nedenfor til at sende et nyt link.
 4. **Send link igen:** en bruger, der ikke har valgt kode, får en velkomstmail. En eksisterende bruger får et link til en ny adgangskode. Der kan højst oprettes ét link pr. bruger pr. kvarter, også hvis den tidligere mail fejlede eller brugerens e-mail blev rettet. Vent 15 minutter, før du forsøger igen. Hvis kunden/brugeren er inaktiv, sendes ingen mail.
@@ -154,3 +154,120 @@ Manuel accepttest:
 - Åbn Se som kunde, kontrollér virksomhed/menu og bjælke, og prøv kontosiden. Ingen ændring af kundedata skal være mulig. Tilbage til admin skal føre til samme kunde.
 - Ret en bruger/deaktivér en virksomhed, og kontrollér, at tidligere kundeadgang stopper. Prøv dublet-e-mail, ugyldig e-mail/CVR og tomt timefelt.
 - Kontrollér formularer og menu på mobil og med tastatur. Kontrollér faktisk maillevering på one.com; de automatiske tests sender aldrig rigtige mails.
+
+## Fase 3 · overblik, aftale og forbrug
+
+### Hos kunden
+
+Overblikket viser kun indhold for aktiverede moduler: ventende godkendelser (når kundegodkendelse er slået til), næste godkendte/planlagte udgivelse, ulæste beskeder fra admin, seneste publicerede analyse, brand/content-links og forbrug. Contentplanen er bygget i fase 4. De øvrige fagmoduler beholder deres pladsholdersider indtil fase 5–8. En kladdeanalyse vises aldrig som den seneste publicerede analyse.
+
+Din aftale (`/aftale`) viser pakkebeskrivelse, opgaveoversigt, vilkår og eventuelt et sikkert HTTP(S)-fakturalink. Kunden kan kun læse. Der vises venlige tomme tilstande, hvis aftale, faktura eller målere endnu ikke er tilføjet.
+
+- **Kalendermåned:** forbruget følger dansk kalendertid. Opslagsdatoer er gemt i UTC; start/slut konverteres korrekt ved sommer-/vintertid. Start er inklusive, næste måneds start er eksklusive. Den nye måned begynder automatisk på en ny opgørelse, uden at historiske data slettes.
+- **Klippekort:** samlet forbrug på tværs af måneder. Det nulstilles ikke automatisk.
+- **Manuel registrering:** summerer loggens dato/opgave/antal. Kunden ser sin egen log under bjælken. Månedlige målere viser også de tre foregående måneder med deres logge.
+- **Opslag/stories:** tæller kun status `published`. Opslag omfatter post/carousel/reel/long_reel, men ingen stories. Stories tælles separat. Ikke-udgivne opslag tæller ikke med.
+- Forbrug og aftalt mængde vises med danske tal. En sats er pr. enhed ekskl. moms. Overforbrug vises i tal; bjælken fylder højst 100 %, så layoutet bevares.
+
+Alle beregninger og advarselsregler er samlet i `MeterService`. Der anvendes hundrededele ved summen af manuelle værdier og sammenligningen med advarselsgrænsen.
+
+### Hos admin
+
+Vælg en kunde under **Admin → Kunder**:
+
+- **Aftale:** redigér titel, tekster og fakturalink. Brug fuld http-/https-adresse, aldrig script- eller data-URL.
+- **Målere:** opret/redigér navn, enhed, aftalt mængde, periode, manuel/opslag/stories, valgfri sats, advarselsprocent, sortering og aktiv-status. Inaktive målere bevarer deres data, men skjules hos kunden og sender ingen advarsler.
+- **Timer:** registrér dato, opgave og forbrug på en manuel måler hos den valgte kunde. Du kan rette og slette egne kunderegistreringer. Dansk komma og punktum accepteres som decimaltegn, højst to decimaler; brug ingen tusindtalsseparator i input. Efter gem/slet genberegnes forbruget. Ved redigering bevares den oprindelige created_by.
+
+Ændringer i aftalt mængde, kilde eller periode beregner historikken efter den nye opsætning. Der gemmes ikke frosne versioner af tidligere pakkestørrelser. Gamle registreringer bevares og kan findes på Timer, også efter kildeskift. Et nyt klippekort oprettes som en ny måler; deaktivér den gamle for at bevare historikken og få en ny særskilt advarselsperiode.
+
+### Advarsler
+
+Når grænsen nås (`>= warn_percent`), sendes én advarsel til virksomhedens kontakt-e-mail og én til config.admin_email gennem den fælles Mailer. Inaktive virksomheder, inaktive målere og kunder uden aftalemodulet sender ingen advarsler. “Se som kunde” foretager hverken advarselsopdateringer eller mailafsendelse.
+
+Advarselsloggen `meter_warnings` har en unik måler/periode-nøgle. En databaselås forhindrer samtidige afsendelser, og kunde/admin gemmes hver for sig. En fejlet modtager forsøges tidligst igen efter 15 minutter; den allerede accepterede mail sendes ikke igen. `meters.warned_at` sættes, når begge mails er accepteret af mailserveren. Næste måned får en månedlig måler en ny periode; et klippekort får kun én advarsel i sin samlede periode. At ændre grænsen eller komme under/over den igen giver ikke en ny mail i samme periode.
+
+`mail()` giver kun serverens accept, ikke en leveringskvittering. Som ved anden mail uden en ekstern idempotensgaranti kan et proces-/databaseudfald lige efter afsendelse og før registrering i databasen give en gentagelse. Normale samtidige requests, genvisninger og delvise mailfejl er dækket af testene. Fejl logges privat i storage/logs/.
+
+### Test af fase 3
+
+Importér migration 003 i din testdatabase først. Brug kun fiktive data og en separat config/testkopi. CLI-testen ruller alle ændringer tilbage og erstatter mail med en testfunktion:
+
+```sh
+php kundeportal/tests/phase3.php
+```
+
+Fuld HTTP-test kræver en ny seed-database med fase 3-skema og mail-capture som ovenfor. Testen opretter/retter/sletter fiktive registreringer, ændrer seed-koder og sender kun til den lokale capture-fil:
+
+```sh
+python3 kundeportal/tests/phase3_http_check.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-mail.eml --confirm-isolated-test
+```
+
+Manuel accepttest:
+
+1. Importér kun migration 003 i en kopi af din eksisterende database. Log ind som begge testkunder. SMM-kunden har målere til 10 opslag/16 stories pr. måned; designkunden starter med 14 af 20 timer på klippekortet i en frisk seed.
+2. Opret/redigér aftale og fakturalink som admin. Kontrollér, at kun den rigtige kunde ser ændringerne.
+3. Opret en manuel månedlig måler. Registrér timer i denne og sidste måned. Kunden skal se særskilt forbrug og tre historiske måneder. Et klippekort skal tælle begge måneder samlet.
+4. På designkundens seed-klippekort: registrér 2 timer mere, så forbruget når 16/20 = 80 %. Kontrollér én mail til kunde og én til admin med adresser, du selv kontrollerer i test. Genindlæs flere gange og overskrid grænsen igen; der må ikke komme dubletter i samme periode.
+5. Se som kunde skal vise samme forbrug, men ingen skrivehandling eller advarselsmail må ske dér.
+6. Slå aftalemodulet fra: forbrugskort og menupunkt forsvinder, og `/aftale` afvises. Aktivér igen: data skal være bevaret.
+7. Kontrollér mobilvisning, tastatur/fokus og fakturalink i din lokale browser. Faktisk maillevering kræver en rigtig mailopsætning; capture-testene beviser kun format og flow.
+
+## Fase 4 · contentplan og godkendelse
+
+### Kunde
+
+`/contentplan` viser samme måneds opslag som **Grid** (3 kolonner, nyeste først som standard, uden stories) og **Kalender** (mandag først, inklusive stories). Du kan vælge måned med pile eller månedsfelt. Grid-billeder for ikke-udgivne opslag er nedtonede; status vises også med tekst. Admins manuelt gemte rækkefølge går forud for standardrækkefølgen. Nye opslag uden manuel placering vises først efter dato blandt de øvrige nye opslag.
+
+**Til godkendelse** viser alle ventende opslag på tværs af måneder. Opslag uden dato står særskilt under månedsvisningen, så idéer ikke forsvinder. Pillar-fordelingen viser daterede opslag og stories separat for den valgte måned, inklusive kladder og planlagt indhold.
+
+Klik på et opslag for at se grid-billede, alle filer i valgt rækkefølge, type/pillar/dato, caption, hashtags, status og kommentarer. Kunden kan kommentere alle sine opslag. Billeder og video vises i portalen; øvrige tilladte filer kan downloades. Opslag og kommentarer vises som tekst, aldrig som brugerleveret HTML.
+
+Når kundegodkendelse er slået til, har `awaiting_approval` knapperne **Godkend** og **Ønsker ændring**. Ændring kræver en kommentar og gemmer kommentar/status i samme transaktion. Gamle formularer kan ikke godkende indhold, som Emma har ændret siden. Ved godkendelse registreres den faktiske bruger, tidspunkt og version. En gentaget godkendelse ændrer ikke opslaget igen.
+
+**Automatisk godkendelse:** med en timegrænse bliver ventende opslag godkendt, når tiden til publish_at er **mindre end** grænsen. Præcis 48 timer er altså endnu ikke mindre end 48. Overskredne udgivelsestidspunkter behandles også ved næste tjek. NULL slår automatik fra. Inaktiv virksomhed, deaktiveret contentplan eller fravalgt kundegodkendelse slår den også fra. Auto-godkendelse sætter auto_approved=1 og ingen fiktiv bruger; reglen vises tydeligt i portalen. Den kører på autentificerede HTML-sidevisninger og valgfri cron, aldrig i preview eller på filrequests.
+
+### Admin
+
+Kunde → **Contentplan** → **Opret opslag**:
+
+- Vælg emne, type, pillar, dansk udgivelsestid, caption, hashtags og status. Idéer kan være uden dato; til godkendelse, planlagt og udgivet kræver dato. Tidspunkter i en ikke-eksisterende eller gentaget sommertids-time afvises med forklaring frem for at vælge en vilkårlig UTC-værdi.
+- Vælg grid-billede og filer fra kundens eksisterende contentbank. Kryds filerne af, og giv dem unikke placeringer. Placering 1 vises først. Filer/pillars fra andre virksomheder afvises.
+- “Til godkendelse” sender en mail til virksomhedens kontaktadresse. Kunden vælger godkendelse/ændring i portalen. Admin får mail ved kundegodkendelse, ændringsønske og automatisk godkendelse. Admin-dashboardet samler ventende opslag og ændringsønsker på tværs af aktive kunder.
+- Ændrer du indhold på et godkendt/planlagt opslag og beholder godkendt/planlagt status, kræves ny kundegodkendelse, når den er slået til. Gamle godkendelsesstempler nulstilles. Admin kan stadig vælge status eksplicit; en admin-godkendelse vises som adminens egen, ikke som kundens. Publicerede opslag håndteres som historik, og et gammelt stempel genbruges ikke på ændret indhold.
+- Status “Udgivet” registrerer udgivelsen i portalen og opdaterer forbrugstællere. Der er ingen integration, som udgiver til sociale medier.
+- Sortér månedens grid med træk-og-slip, pileknapper eller placeringstal (sidstnævnte virker uden JavaScript). Klik **Gem rækkefølge**. Datoer ændres ikke. En ufuldstændig/forældet liste eller fremmede opslag afvises. Stories sorteres via dato og kommer ikke i griddet.
+
+Gemning og kundebeslutninger bruger versionskontrol og låsning. Åbner du samme opslag i to faner, skal den gamle fane genindlæses før gemning. Rækkefølgeændringer er ikke indholdsændringer og ugyldiggør ikke en godkendelse.
+
+### Mailkø og private filer
+
+`post_notifications` gemmer mailhændelsen i samme transaktion som opslag/beslutning. Mail sendes først efter commit. Fejl logges privat og forsøges tidligst igen efter 15 minutter ved en senere sidevisning/cron. Et accepteret forsøg gensendes ikke ved almindelige gentagne requests. Forældede invitationer om tidligere opslagsversioner bliver ikke gensendt. Modtageradressen opdateres ved retry fra kundens aktuelle kontaktadresse eller config.admin_email. Mail() betyder stadig serveraccept, ikke en indbakkekvittering; et udfald lige mellem afsendelse og registrering kan ikke give absolut exactly-once uden en ekstern mailtjeneste.
+
+`/fil/{id}` kræver login og virksomhedsejerskab. Kundeadgang kræver content-modulet, et brandmateriale med brand-modulet eller en fil, der er knyttet til et opslag med contentplan-modulet. Admin kan læse alle kunders filer; preview er afgrænset til den valgte kunde. MIME, tilfældigt filnavn og den faktiske storage-sti kontrolleres; ingen filsti kommer direkte fra requesten. Video/range og HEAD understøttes. PDF sendes som download. Upload er stadig fase 5.
+
+### Test af fase 4
+
+Brug kun en **isoleret testdatabase med test i navnet**, de fiktive seed-data og den rigtige testconfig. Domænetesten opretter egne fixtures, som deaktiveres efter testen; den bruger en mailmock og ændrer ikke rigtige konti:
+
+```sh
+php kundeportal/tests/phase4.php
+node kundeportal/tests/phase4_grid.js
+```
+
+Node er kun et valgfrit testværktøj for sorteringens hændelseslogik. Der er ingen Node-/Composer-/build-afhængighed i portalen. JavaScript-testen erstatter ikke manuel browser-/mobiltest.
+
+HTTP-test kræver en **ny seed-database med det samlede skema** og lokal mail-capture som i vejledningen ovenfor. Den ændrer fiktive konti, opslag og godkendelsesindstillinger. Den må ikke køres mod en normal database:
+
+```sh
+python3 kundeportal/tests/phase4_http_check.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-mail.eml --confirm-isolated-test
+```
+
+Manuel accepttest:
+
+1. Importér migration 004 i testmiljøet. Åbn grid/kalender med testkunde 1. Stories skal kun være i kalenderen; klik på et opslag og kontrollér medier, rækkefølge og kommentarer.
+2. Opret et opslag som admin med dato mindst et par dage ude, og send til godkendelse. Brug en kontrolleret mailadresse til rigtig mailtest. Ønsk en ændring som kunde med kommentar, ret/genfremsend som admin, og godkend som kunde. Kontrollér status, navn, tidspunkt og mails.
+3. Åbn en kundebeslutning i en fane, ret opslagets indhold som admin i en anden session, og prøv den gamle formular: den skal afvises.
+4. Vælg en kort auto-frist eller et nært tidspunkt i test. En normal sidevisning skal auto-godkende én gang; preview skal hverken godkende, kommentere eller sende mail.
+5. Sortér admin-griddet med mus og pileknapper, gem, og kontrollér kundens grid. Prøv også placeringstal uden JavaScript. Datoer skal være bevaret.
+6. Test private filer som rigtig kunde, forkert kunde, admin og preview. Kontrollér videoafspilning/seek og download i din browser. Test mobil, tastatur, labels og fokus.

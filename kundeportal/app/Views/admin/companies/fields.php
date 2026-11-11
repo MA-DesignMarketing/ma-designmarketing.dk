@@ -11,5 +11,5 @@ declare(strict_types=1);
 <fieldset class="settings-group"><legend>Godkendelse af opslag</legend>
 <label class="checkbox-label"><input type="checkbox" name="approval_enabled" value="1" <?= $values['approval_enabled'] ? 'checked' : '' ?>> Kunden skal godkende opslag</label>
 <label for="auto-approve-hours">Automatisk godkendelse · timer før udgivelse</label><input id="auto-approve-hours" name="auto_approve_hours" type="number" min="1" max="65535" step="1" value="<?= e($values['auto_approve_hours']) ?>" aria-describedby="approval-help" <?= isset($errors['auto_approve_hours']) ? 'aria-invalid="true"' : '' ?>>
-<p class="field-help" id="approval-help">Lad feltet stå tomt for at slå automatisk godkendelse fra. Reglen gælder kun, når kundegodkendelse er slået til. Indstillingen bruges i contentplanen.</p>
+<p class="field-help" id="approval-help">Lad feltet stå tomt for at slå automatisk godkendelse fra. Reglen gælder kun, når kundegodkendelse er slået til. Ændringen gælder ved næste almindelige sidevisning og kan automatisk godkende ventende opslag, også hvis udgivelsestidspunktet er passeret.</p>
 </fieldset>

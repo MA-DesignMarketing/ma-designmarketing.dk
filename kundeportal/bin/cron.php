@@ -6,4 +6,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require dirname(__DIR__) . '/app/bootstrap.php';
-echo "Fase 1: Der er endnu ingen planlagte handlinger.\n";
+$approved = (new App\Services\ApprovalService())->check();
+echo "Automatisk godkendte opslag: " . $approved . PHP_EOL;
+$completed = (new App\Services\MeterService())->checkAll();
+echo "Forbrugsadvarsler afsluttet: " . $completed . PHP_EOL;

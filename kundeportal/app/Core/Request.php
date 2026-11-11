@@ -33,6 +33,12 @@ final class Request
         return is_array($value) ? array_values($value) : [$value];
     }
 
+    public function query(string $name, string $default = ''): string
+    {
+        $value = $_GET[$name] ?? $default;
+        return is_string($value) ? $value : $default;
+    }
+
     public function ip(): string
     {
         // Stol ikke på klientens X-Forwarded-For-header.

@@ -164,6 +164,7 @@ CREATE TABLE posts (
  publish_at DATETIME NULL, caption TEXT NOT NULL, hashtags TEXT NOT NULL,
  status ENUM('idea','in_progress','awaiting_approval','approved','changes_requested','scheduled','published') NOT NULL DEFAULT 'idea',
  grid_file_id BIGINT UNSIGNED NULL, grid_position BIGINT NULL,
+ version INT UNSIGNED NOT NULL DEFAULT 1,
  approved_by BIGINT UNSIGNED NULL, approved_at DATETIME NULL, auto_approved BOOLEAN NOT NULL DEFAULT 0,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -226,4 +227,30 @@ CREATE TABLE report_top_posts (
  PRIMARY KEY (report_id, post_id), UNIQUE KEY uq_report_rank (report_id, rank),
  FOREIGN KEY (report_id, company_id) REFERENCES monthly_reports(id, company_id) ON DELETE CASCADE,
  FOREIGN KEY (post_id, company_id) REFERENCES posts(id, company_id), CHECK (rank BETWEEN 1 AND 3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Levering af forbrugsadvarsler, én pr. modtager og periode.
+CREATE TABLE IF NOT EXISTS meter_warnings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ meter_id BIGINT UNSIGNED NOT NULL, company_id BIGINT UNSIGNED NOT NULL,
+ period_key VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ client_sent_at DATETIME NULL, admin_sent_at DATETIME NULL, last_attempt_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_meter_warning_period (meter_id, period_key),
+ FOREIGN KEY (meter_id, company_id) REFERENCES meters(id, company_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS post_notifications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ post_id BIGINT UNSIGNED NOT NULL, company_id BIGINT UNSIGNED NOT NULL,
+ version INT UNSIGNED NOT NULL,
+ event ENUM('awaiting_approval','approved','changes_requested','auto_approved') NOT NULL,
+ post_title VARCHAR(180) NOT NULL, recipient_email VARCHAR(254) NOT NULL,
+ sent_at DATETIME NULL, last_attempt_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_post_notification (post_id, version, event),
+ INDEX idx_post_notification_pending (sent_at, last_attempt_at),
+ FOREIGN KEY (post_id, company_id) REFERENCES posts(id, company_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

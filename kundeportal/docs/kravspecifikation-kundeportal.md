@@ -77,3 +77,11 @@ Kør php -l på alle PHP-filer før hver aflevering. Stop efter hver fase og ven
 Fase 1 er testet og godkendt af Emma. Fase 2 er implementeret med kunder, brugere, modulvalg, velkomst-/adgangskodelinks og read-only kundevisning. Se fase-2-test.md for testresultater og afgrænsning. Ingen skemaændring er nødvendig i denne fase. Kundernes aftaleindhold/målere m.m. afventer de næste faser. Stop og afvent godkendelse før fase 3.
 
 Kundevisningen bevarer admin som autentificeret identitet. En separat sessionskontekst vælger virksomheden; alle kundeforespørgsler bruger stadig den centrale ejerskabsmetode. Ingen kundehandlinger eller adminændringer tillades under preview. Fremtidige services, som ellers skriver ved GET (fx læsekvittering/automatisk godkendelse), skal også fravælges i preview, så læseadgangen bevares.
+
+## Status efter fase 3 · 11. november 2026
+
+Fase 3 er implementeret med kundens overblik, aftale, forbrugsbjælker/logge/historik, adminaftale/målere/timer, central MeterService og forbrugsadvarsler. Der er tilføjet meter_warnings som leveringslog; eksisterende installationer skal importere database/migrations/003_meter_warnings.sql. Schema.sql indeholder den ved en ny installation. Se fase-3-test.md og README. Stop før fase 4 og afvent godkendelse.
+
+## Status efter fase 4 · 11. november 2026
+
+Fase 4 er implementeret med grid/kalender, detalje, ordnede medier, kommentarer, kunde-/auto-godkendelse, pillar-fordeling, adminredigering og grid-sortering. Migration 004 tilføjer posts.version og post_notifications. Privat filudlevering blev nødvendig for medievisningen og er derfor bygget nu; uploads/contentbankens administration forbliver fase 5. Se README og fase-4-test.md. Stop før fase 5 og afvent godkendelse.

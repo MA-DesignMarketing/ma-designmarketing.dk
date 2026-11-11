@@ -30,3 +30,27 @@ function csrf_field(): string
 {
     return '<input type="hidden" name="_token" value="' . e(App\Core\Csrf::token()) . '">';
 }
+
+function decimal_number(float|int|string $amount): string
+{
+    return rtrim(rtrim(number_format((float) $amount, 2, ',', '.'), '0'), ',');
+}
+
+function danish_month(string $value): string
+{
+    return preg_replace('/^1\. /', '', danish_date(substr($value, 0, 7) . '-01')) ?? '';
+}
+
+function local_datetime(?string $value): string
+{
+    if ($value === null) {
+        return 'Ikke angivet';
+    }
+    $date = (new DateTimeImmutable($value, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone((string) App\Core\Config::get('timezone', 'Europe/Copenhagen')));
+    return danish_date($date->format('Y-m-d')) . ' kl. ' . $date->format('H:i');
+}
+
+function money_number(float|int|string $amount): string
+{
+    return number_format((float) $amount, (float) $amount === floor((float) $amount) ? 0 : 2, ',', '.');
+}
