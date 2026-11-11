@@ -1,0 +1,20 @@
+'use strict';
+// Ren hændelseslogik uden eksterne biblioteker; ingen browser/layout-simulering.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+let checks=0; const test=(value)=>{assert.ok(value);checks++;};
+const count={value:''},message={textContent:''};
+const input={files:[],dataset:{maxFiles:'2',maxBytes:'100'},error:'',addEventListener(name,handler){this.change=handler;},setCustomValidity(value){this.error=value;}};
+const form={querySelector(selector){return selector==='input[type="file"]'?input:selector==='[name="file_count"]'?count:message;}};
+const document={documentElement:{classList:{add(){}}},querySelector(){return null;},querySelectorAll(){return [form];}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/assets/js/app.js'),'utf8'),{document});
+input.change();test(count.value===0&&input.error==='');
+input.files=[{size:50}];input.change();test(count.value===1&&input.error==='');test(message.textContent.includes('1 fil valgt'));
+input.files=[{size:50},{size:50},{size:50}];input.change();test(count.value===3&&input.error.includes('for mange'));
+input.files=[{size:101}];input.change();test(input.error.includes('for stor'));
+input.files=[{size:100},{size:100}];input.change();test(input.error===''&&count.value===2);
+input.files=[];input.change();test(message.textContent===''&&input.error==='');
+input.dataset.maxPost='5000';input.files=[{size:10}];input.change();test(input.error.includes('samlet for store'));
+console.log(checks+' upload-UI-tjek bestået (hændelseslogik, ikke browserlayout).');

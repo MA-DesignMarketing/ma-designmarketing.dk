@@ -1,0 +1,6 @@
+-- Eksisterende mapper bevarer deres synlighed. Nye mapper starter som kladde.
+SET NAMES utf8mb4;
+ALTER TABLE folders ADD COLUMN IF NOT EXISTS shared BOOLEAN NOT NULL DEFAULT 1;
+ALTER TABLE folders ALTER COLUMN shared SET DEFAULT 0;
+ALTER TABLE folders ADD COLUMN IF NOT EXISTS version INT UNSIGNED NOT NULL DEFAULT 1;
+ALTER TABLE shoot_plans ADD COLUMN IF NOT EXISTS version INT UNSIGNED NOT NULL DEFAULT 1;

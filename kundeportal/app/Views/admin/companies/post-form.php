@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+
+require APP_ROOT.'/app/Views/admin/companies/header.php'; ?>
+<div class="card form-card"><h2><?= e($title) ?></h2><?php require APP_ROOT.'/app/Views/partials/form-errors.php'; ?>
+<form action="<?= e(url('/admin/kunder/'.$company['id'].'/contentplan'.($post?'/'.$post['id']:''))) ?>" method="post"><?= csrf_field() ?><input type="hidden" name="version" value="<?= e($values['version']) ?>">
+<label for="title">Emne / titel</label><input id="title" name="title" maxlength="180" value="<?= e($values['title']) ?>" required>
+<div class="form-grid"><div><label for="type">Type</label><select id="type" name="type"><?php foreach(App\Models\Post::TYPES as $key=>$label): ?><option value="<?= e($key) ?>" <?= $values['type']===$key?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select></div>
+<div><label for="pillar">Pillar</label><select id="pillar" name="pillar_id"><option value="">Ingen pillar</option><?php foreach($pillars as $pillar): ?><option value="<?= e($pillar['id']) ?>" <?= (string)$values['pillar_id']===(string)$pillar['id']?'selected':'' ?>><?= e($pillar['name']) ?></option><?php endforeach; ?></select></div>
+<div><label for="publish-at">Udgivelse · dansk tid</label><input id="publish-at" type="datetime-local" name="publish_at" value="<?= e($values['publish_at']) ?>"></div>
+<div><label for="status">Status</label><select id="status" name="status"><?php foreach(App\Models\Post::STATUSES as $key=>$label): ?><option value="<?= e($key) ?>" <?= $values['status']===$key?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select></div></div>
+<p class="field-help">Ændret indhold på godkendte eller planlagte opslag sendes igen til godkendelse, når kundegodkendelse er slået til. Publicerede opslag behandles som historik. Status “Udgivet” registrerer udgivelsen i portalen; portalen udgiver ikke direkte på sociale medier.</p>
+<?php if($company['approval_enabled']&&$company['auto_approve_hours']!==null): ?><p class="notice">Kundens automatiske grænse er <?= e($company['auto_approve_hours']) ?> timer. Sender du et opslag inden for grænsen, godkendes det automatisk ved næste almindelige sidevisning.</p><?php endif; ?>
+<label for="caption">Caption</label><textarea id="caption" name="caption" rows="7"><?= e($values['caption']) ?></textarea><label for="hashtags">Hashtags</label><textarea id="hashtags" name="hashtags" rows="3"><?= e($values['hashtags']) ?></textarea>
+<label for="grid-file">Grid-billede</label><select id="grid-file" name="grid_file_id"><option value="">Intet grid-billede</option><?php foreach($bank as $file): if(!str_starts_with($file['mime'],'image/')){continue;} ?><option value="<?= e($file['id']) ?>" <?= (string)$values['grid_file_id']===(string)$file['id']?'selected':'' ?>><?= e($file['original_name']) ?></option><?php endforeach; ?></select>
+<fieldset class="settings-group"><legend>Indhold fra kundens contentbank</legend><p>Vælg filerne, og giv dem en unik placering. Placering 1 vises først, fx første slide i en karrusel.</p>
+<?php if(!$bank): ?><p>Kunden har ingen filer endnu. Upload kommer i fasen om contentbanken.</p><?php endif; ?>
+<?php foreach($bank as $file): $selected=array_search((int)$file['id'],array_map('intval',$values['file_ids']),true); ?><div class="bank-file"><label class="checkbox-label"><input type="checkbox" name="file_ids[]" value="<?= e($file['id']) ?>" <?= $selected!==false?'checked':'' ?>><?= e($file['original_name']) ?></label><label class="order-label" for="position-<?= e($file['id']) ?>">Placering<span class="visually-hidden"> for <?= e($file['original_name']) ?></span></label><input id="position-<?= e($file['id']) ?>" name="position_<?= e($file['id']) ?>" type="number" min="1" max="9999" value="<?= e($selected!==false?$selected+1:'') ?>"><a href="<?= e(url('/fil/'.$file['id'].'?download=1')) ?>">Se fil</a></div><?php endforeach; ?></fieldset>
+<button class="btn" type="submit">Gem opslag</button></form></div>
+<?php if($post): ?><?php $commentPath='/admin/kunder/'.$company['id'].'/contentplan/'.$post['id'].'/kommentar';require APP_ROOT.'/app/Views/partials/comment-thread.php'; ?><?php endif; ?>

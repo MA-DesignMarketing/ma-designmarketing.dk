@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\{FormState, Request, Response, Session};
+use App\Models\{File, Pillar, Post, PostFile};
+use App\Services\{ApprovalService, ContentPeriod, ContentView, PostValidation};
+final class PostsController extends AdminController {
+    public function index(Request $request, string $id): void
+    {
+        $company = $this->company($id);
+        $base = '/admin/kunder/' . $company['id'] . '/contentplan';
+        try {
+            $period = ContentPeriod::month($request->query('maaned', date('Y-m')));
+        } catch (\DomainException $e) {
+            Session::flash($e->getMessage(), 'error');
+            Response::redirect($base);
+        }
+        $this->render('companies/content-plan', ContentView::plan((int)$company['id'], $period) + ['title' => 'Contentplan · ' . $company['name'], 'company' => $company, 'tab' => 'posts', 'adminView' => true, 'basePath' => $base, 'mode' => $request->query('visning') === 'kalender'?'kalender':'grid', 'approvalFilter' => false]);
+    }
+
+    public function create(Request $request, string $id): void
+    {
+        $this->form($this->company($id), null);
+    }
+
+    public function edit(Request $request, string $id, string $postId): void
+    {
+        $company = $this->company($id);
+        $this->form($company, $this->post($postId, (int)$company['id']));
+    }
+
+    public function store(Request $request, string $id): void
+    {
+        $this->save($request, $this->company($id), null);
+    }
+
+    public function update(Request $request, string $id, string $postId): void
+    {
+        $company = $this->company($id);
+        $this->save($request, $company, $this->post($postId, (int)$company['id']));
+    }
+
+    public function comment(Request $request, string $id, string $postId): void
+    {
+        $company = $this->company($id);
+        $post = $this->post($postId, (int)$company['id']);
+        try {
+            (new ApprovalService())->comment((int)$company['id'], (int)$post['id'], $request->input('body'));
+            Session::flash('Din kommentar er gemt.');
+        } catch (\DomainException $e) {
+            Session::flash($e->getMessage(), 'error');
+        }
+        Response::redirect('/admin/kunder/' . $company['id'] . '/contentplan/' . $post['id']);
+    }
+
+    public function reorder(Request $request, string $id): void
+    {
+        $company = $this->company($id);
+        $month = $request->input('month');
+        try {
+            $period = ContentPeriod::month($month);
+            $ids = $request->inputArray('post_ids');
+            $ordered = [];
+            foreach ($ids as $postId) {
+                if (!is_string($postId) || !ctype_digit($postId) || strlen($postId)>18) {
+                    throw new \DomainException('Rækkefølgen er ugyldig.');
+                }
+                $position = $request->input('order_' . $postId);
+                if (!ctype_digit($position) || strlen($position)>4 || (int)$position<1 || isset($ordered[(int)$position])) {
+                    throw new \DomainException('Giv hvert opslag en unik placering.');
+                }
+                $ordered[(int)$position] = $postId;
+            }
+            ksort($ordered);
+            (new ApprovalService())->reorder((int)$company['id'], $period, array_values($ordered));
+            Session::flash('Gridrækkefølgen er gemt. Udgivelsesdatoerne er bevaret.');
+        } catch (\DomainException $e) {
+            Session::flash($e->getMessage(), 'error');
+        }
+        Response::redirect('/admin/kunder/' . $company['id'] . '/contentplan?maaned=' . rawurlencode(preg_match('/^[0-9]{4}-[0-9]{2}$/D', $month)?$month:date('Y-m')));
+    }
+
+    private function form(array $company, ?array $post): void
+    {
+        $defaults = $post??['title' => '', 'pillar_id' => '', 'type' => 'post', 'publish_at' => null, 'caption' => '', 'hashtags' => '', 'status' => 'idea', 'grid_file_id' => '', 'version' => '0'];
+        $defaults['publish_at'] = ContentPeriod::localInput($defaults['publish_at']);
+        $defaults['file_ids'] = $post?array_map(static fn(array $f):int => (int)$f['id'], (new PostFile())->forPost((int)$post['id'], (int)$company['id'])):[];
+        $state = FormState::pull('post-form:' . $company['id'] . ':' . ($post['id']??'new'), $defaults);
+        $data = $post?ContentView::detail($post):[];
+        $this->render('companies/post-form', $state + ['title' => $post?'Redigér opslag':'Opret opslag', 'company' => $company, 'tab' => 'posts', 'post' => $post, 'bank' => (new File())->forCompany((int)$company['id']), 'pillars' => (new Pillar())->forCompany((int)$company['id'])] + $data);
+    }
+
+    private function save(Request $request, array $company, ?array $post): void
+    {
+        [$values, $errors] = PostValidation::input($request);
+        $base = '/admin/kunder/' . $company['id'] . '/contentplan';
+        if (!$errors) {
+            try {
+                $postId = (new ApprovalService())->save((int)$company['id'], $values, $post?(int)$post['id']:null);
+                Session::flash('Opslaget er gemt. Eventuelle mails sendes fra portalen.');
+                Response::redirect($base . '/' . $postId);
+            } catch (\DomainException $e) {
+                $errors['post'] = $e->getMessage();
+            }
+        }
+        FormState::save('post-form:' . $company['id'] . ':' . ($post['id']??'new'), $values, $errors);
+        Response::redirect($base . '/' . ($post['id']??'ny'));
+    }
+
+    private function post(string $id, int $companyId): array
+    {
+        $post = ctype_digit($id) && strlen($id) <= 18?(new Post())->findForCompany((int)$id, $companyId):null;
+        if (!$post) {
+            Response::error(404);
+        }
+        return $post;
+    }
+}
