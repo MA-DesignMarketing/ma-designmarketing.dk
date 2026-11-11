@@ -33,6 +33,12 @@ final class Request
         return is_array($value) ? array_values($value) : [$value];
     }
 
+    public function uploads(string $name): array
+    {
+        $value = $_FILES[$name] ?? [];
+        return is_array($value) ? $value : [];
+    }
+
     public function query(string $name, string $default = ''): string
     {
         $value = $_GET[$name] ?? $default;

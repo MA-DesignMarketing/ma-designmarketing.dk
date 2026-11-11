@@ -18,6 +18,7 @@ final class Response
             403 => 'Du har ikke adgang til denne side.',
             404 => 'Vi kunne ikke finde siden.',
             405 => 'Denne handling er ikke tilgængelig på den måde.',
+            413 => 'Filerne er for store til én upload. Vælg færre eller mindre filer, og prøv igen.',
             419 => 'Formularen er udløbet. Gå tilbage, genindlæs siden, og prøv igen.',
             429 => 'Der har været for mange forsøg. Vent 15 minutter, og prøv igen.',
         ];

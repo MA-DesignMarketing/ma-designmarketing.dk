@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 use App\Core\Router;
 use App\Controllers\Auth\{LoginController, PasswordController};
-use App\Controllers\Client\{AgreementController, ContentPlanController, FileController, OverviewController};
-use App\Controllers\Admin\{AgreementsController, CompaniesController, DashboardController, MetersController, ModulesController, PreviewController, PostsController, TimeEntriesController, UsersController};
+use App\Controllers\Client\{AgreementController, ContentController, ContentPlanController, FileController, OverviewController};
+use App\Controllers\Admin\{AgreementsController, CompaniesController, DashboardController, MetersController, ModulesController, PreviewController, PostsController, ShootPlansController, TimeEntriesController, UsersController};
 use App\Middleware\{RequireAuth, RequireAdmin};
 use App\Models\CompanyModule;
 
@@ -71,8 +71,37 @@ $router->add('POST','/admin/kunder/{id}/contentplan/raekkefoelge',[$posts,'reord
 $router->add('GET','/admin/kunder/{id}/contentplan/{postId}',[$posts,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/contentplan/{postId}',[$posts,'update'],$admin);
 $router->add('POST','/admin/kunder/{id}/contentplan/{postId}/kommentar',[$posts,'comment'],$admin);
+$content = new ContentController();
+$adminContent = new App\Controllers\Admin\ContentController();
+$shoots = new ShootPlansController();
+$router->add('GET','/content',[$content,'index'],[RequireAuth::class]);
+$router->add('GET','/content/mappe/{id}',[$content,'folder'],[RequireAuth::class]);
+$router->add('GET','/content/shootplan/{id}',[$content,'shoot'],[RequireAuth::class]);
+$router->add('POST','/content/shootplan/{id}/kommentar',[$content,'comment'],[RequireAuth::class]);
+$router->add('GET','/admin/kunder/{id}/content',[$adminContent,'index'],$admin);
+$router->add('GET','/admin/kunder/{id}/content/mappe/ny',[$adminContent,'create'],$admin);
+$router->add('POST','/admin/kunder/{id}/content/mappe',[$adminContent,'store'],$admin);
+$router->add('GET','/admin/kunder/{id}/content/mappe/{folderId}',[$adminContent,'edit'],$admin);
+$router->add('POST','/admin/kunder/{id}/content/mappe/{folderId}',[$adminContent,'update'],$admin);
+$router->add('POST','/admin/kunder/{id}/content/mappe/{folderId}/upload',[$adminContent,'upload'],$admin);
+$router->add('GET','/admin/kunder/{id}/content/shootplan/ny',[$shoots,'create'],$admin);
+$router->add('POST','/admin/kunder/{id}/content/shootplan',[$shoots,'store'],$admin);
+$router->add('GET','/admin/kunder/{id}/content/shootplan/{planId}',[$shoots,'edit'],$admin);
+$router->add('POST','/admin/kunder/{id}/content/shootplan/{planId}',[$shoots,'update'],$admin);
+$router->add('POST','/admin/kunder/{id}/content/shootplan/{planId}/kommentar',[$shoots,'comment'],$admin);
+$reports = new App\Controllers\Admin\ReportsController();
+$analytics = new App\Controllers\Client\AnalyticsController();
+$router->add('GET','/analyse',[$analytics,'index'],[RequireAuth::class]);
+$router->add('GET','/analyse/{month}',[$analytics,'show'],[RequireAuth::class]);
+$router->add('GET','/admin/kunder/{id}/analyse',[$reports,'index'],$admin);
+$router->add('GET','/admin/kunder/{id}/analyse/{month}',[$reports,'edit'],$admin);
+$router->add('POST','/admin/kunder/{id}/analyse/{month}',[$reports,'update'],$admin);
+$brandAdmin = new App\Controllers\Admin\BrandController();
+$router->add('GET','/brand',[new App\Controllers\Client\BrandController(),'show'],[RequireAuth::class]);
+$router->add('GET','/admin/kunder/{id}/brand',[$brandAdmin,'edit'],$admin);
+$router->add('POST','/admin/kunder/{id}/brand/{section}',[$brandAdmin,'update'],$admin);
 foreach (CompanyModule::LABELS as $module => [$label, $path]) {
-    if (in_array($module, ['agreement','content_plan'], true)) {
+    if (in_array($module, ['agreement','content_plan','content','analytics','brand'], true)) {
         continue;
     }
     $router->add('GET', $path, static function (App\Core\Request $request) use ($overview, $module): void {

@@ -51,8 +51,10 @@ Aftal hvem der er med på billeder', 'shared'),
 Detaljer
 Lokalet', 'done');
 INSERT INTO folders (id, company_id, name, shoot_plan_id, sort_order) VALUES
-(1, 1, 'Månedens materiale', 2, 1), (2, 1, 'Fra kunden', NULL, 2),
+(1, 1, 'Månedens materiale', 2, 1), (2, 1, 'Ekstra materiale', NULL, 2),
 (3, 2, 'Designmateriale', NULL, 1), (4, 1, 'Brandmaterialer', NULL, 3);
+-- Fiktive eksempelmapper er delt, så demonstrationens opslag kan vise billeder.
+UPDATE folders SET shared = 1;
 -- Fysiske PNG-testfiler findes i database/fixtures/{company_id}/. Kopiér til storage/uploads/.
 INSERT INTO files (id, company_id, folder_id, original_name, stored_name, mime, size, uploaded_by, is_brand_asset) VALUES
 (1, 1, 1, 'Stemning.png', '11111111111111111111111111111111.png', 'image/png', 719, 1, 0),

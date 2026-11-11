@@ -115,7 +115,10 @@ $startPris = beregnPris($v['opslag'], $v['stories'], $v['shoot'], $opslagValg, $
       <li><a href="./#cases">Cases</a></li>
       <li><a href="./#faq">FAQ</a></li>
     </ul>
-    <a href="#beregner" class="btn btn-primary">Beregn pris</a>
+    <div class="nav-actions">
+      <a href="https://kundeportal.ma-designmarketing.dk" class="btn btn-ghost">Kundeportal</a>
+      <a href="#beregner" class="btn btn-primary">Beregn pris</a>
+    </div>
   </div>
 </header>
 

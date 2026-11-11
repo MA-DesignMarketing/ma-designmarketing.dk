@@ -10,7 +10,7 @@ Kundeportalen samler aftale/forbrug, brand, contentplan/godkendelse, contentbank
 
 PHP 8.1+ med strict_types, namespace App og egen autoloader; intet framework, Composer eller build-trin. MariaDB/PDO/mysql, utf8mb4 og InnoDB/fremmednøgler. Apache/one.com/SFTP, MAMP/PhpStorm lokalt. Server-renderede skabeloner, vanilla JS og Google Fonts som eneste eksterne frontendressource. Kode på engelsk, brugerflade og vejledning på dansk i du-form.
 
-`public/` er document root. Beskyt app/config/database/storage/bin med `Require all denied`, også ved fallback document root. Logs og uploads private. Config med DB, base-URL, mails, uploadgrænse, Europe/Copenhagen og debug; rigtige værdier git-ignoreres. Test og produktion skal have separate databaser og storage på henholdsvis test.ma-designmarketing.dk og portal.ma-designmarketing.dk.
+`public/` er document root. Beskyt app/config/database/storage/bin med `Require all denied`, også ved fallback document root. Logs og uploads private. Config med DB, base-URL, mails, uploadgrænse, Europe/Copenhagen og debug; rigtige værdier git-ignoreres. Test og produktion skal have separate databaser og storage på henholdsvis test.ma-designmarketing.dk og kundeportal.ma-designmarketing.dk.
 
 Alle SQL-kald prepared statements. Password hash/verify, min. 10 tegn. HttpOnly/Secure/SameSite=Lax, session-id fornyes ved login, 8 timers inaktivitet. Alle POST-formularer har CSRF. Dynamisk output escapes. Central ressourcehentning med company_id-ejerskab. Maks. 5 forkerte login pr. email/IP pr. 15 minutter. Reset: tilfældig token, kun hash gemmes, én time, engangsbrug. Venlige fejlsider og private logs; ingen tekniske fejl i produktion. Alle mails samles i Mailer, PHP mail(), info@ma-designmarketing.dk, UTF-8/base64-emne.
 
@@ -36,7 +36,7 @@ Månedsskift, 3-kolonnegrid nyeste øverst til venstre uden stories, planlagte/i
 
 ### Content og brand
 
-Contentbank pr. shoot/måned med thumbnails og brugt/ubrugt via post_files. Kunden downloader og uploader til Fra kunden. Shootplaner med dato/sted/beskrivelse/tjekliste og kommentarer ved shared; mappe kan kobles til plan. Admin styrer mapper, multi-upload og planer.
+Contentbank pr. shoot/måned med thumbnails og brugt/ubrugt via post_files. Admin opretter og uploader alt materiale og deler det med kunden. Kunden læser/downloader og kommenterer delte shootplaner; der er ingen kundeupload (Emmas afklaring i fase 5). Shootplaner med dato/sted/beskrivelse/tjekliste og kommentarer ved shared; mappe kan kobles til plan. Admin styrer mapper, multi-upload og planer.
 
 Brand er læsning/download for kunden: brand-/konkurrentanalyse, målgruppe, personaer, tone of voice, gør/gør ikke, farvede pillars, hashtags og brandfiler. Admin redigerer alle felter og markerer brandfiler.
 
@@ -85,3 +85,19 @@ Fase 3 er implementeret med kundens overblik, aftale, forbrugsbjælker/logge/his
 ## Status efter fase 4 · 11. november 2026
 
 Fase 4 er implementeret med grid/kalender, detalje, ordnede medier, kommentarer, kunde-/auto-godkendelse, pillar-fordeling, adminredigering og grid-sortering. Migration 004 tilføjer posts.version og post_notifications. Privat filudlevering blev nødvendig for medievisningen og er derfor bygget nu; uploads/contentbankens administration forbliver fase 5. Se README og fase-4-test.md. Stop før fase 5 og afvent godkendelse.
+
+## Fase 5 og Emmas afklaring · 11. november 2026
+
+Alt content oprettes/administreres fra admin og rulles ud til kundeprofilerne ved deling. Kunden må kommentere delte shootplaner og eksisterende opslag, men får ingen upload-/oprettelsesfunktioner til materialet. Det tidligere krav om “Fra kunden”-upload er erstattet. Uploadgrænsen forbliver 25 MB pr. fil, underlagt serverens PHP-grænser.
+
+Fase 5 er implementeret med contentbank, admin-only multi-upload, mapper med deling, brugt/ubrugt, shootplaner, kommentarer og central filsynlighed. Migration 005 bevarer synligheden på eksisterende mapper og lader nye mapper starte som kladde; kladdeshootplaner holder tilknyttede mapper/filer private. Afsluttede planer er læsearkiv hos kunden. Se README og fase-5-test.md. Stop før fase 6 og afvent godkendelse.
+
+
+### Afklaring og levering · fase 6
+
+Der oprettes én samlet analyse pr. måned for Social Media Management-kunder. Admin tilføjer **Analyse** via kundens moduler; der indføres ikke automatisk kategorisering ud fra aftaletekst. Admin indtaster og publicerer; kunden kan læse publicerede analyser. Kommentarer på opslag og delte shootplaner bevares; analyser har ingen ny kommentarfunktion. Migration 006 tilføjer versionskontrol. Se `fase-6-test.md` for validering og resterende manuelle kontroller.
+
+
+### Levering · fase 7
+
+Brand redigeres kun fra admin og vises hos kunden, når Brand-modulet er aktivt. Brandprofil, personaer, pillars og hashtag-sæt gemmes med fælles versionskontrol, så forældede formularer afvises. Pillars genbruges fra contentplanen, og anvendte pillars beskyttes mod sletning. Brandmaterialer markeres enkeltvis fra kundens contentbank og følger fortsat mappe-/shootdeling. Kunder kan læse og downloade; der tilføjes ikke brandkommentarer eller kundeupload. Migration 007 bevarer eksisterende indhold. Se `fase-7-test.md`.

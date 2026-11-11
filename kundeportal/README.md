@@ -4,11 +4,19 @@ Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetek
 
 ## Status og fasegrænse
 
-**Fase 1–3 er godkendt. Fase 4 er implementeret:** contentplan med grid/kalender, opslagsdetaljer, kommentarer, kunde- og automatisk godkendelse, pillar-fordeling, adminredigering og sortering. Billeder/video udleveres nu via adgangskontrolleret `/fil/{id}`. Upload og contentbankens øvrige funktioner kommer i fase 5.
+**Fase 1–6 er godkendt. Fase 7 er implementeret og klar til din test:** Brand med brandanalyse, konkurrentanalyse, målgruppe, tone of voice, gør/gør ikke, personaer, content pillars, hashtag-sæt og brandmaterialer. Admin redigerer alt; kunder kan læse og hente delt materiale.
 
-**Opgradering fra fase 3:** tag en databasebackup, og importér kun `database/migrations/004_content_plan.sql` via phpMyAdmin i den eksisterende portal-database. Den tilføjer opslagsversioner og mailkøen uden at slette indhold. Kommer du fra fase 1/2, skal `003_meter_warnings.sql` også importeres først. Importér ikke hele schema/seed i en eksisterende database. Opdatér test og produktion separat før brug. Din `config.php` bevares. En ny installation bruger det samlede `schema.sql`.
+**Opgradering fra fase 6:** tag databasebackup, og importér kun `database/migrations/007_brand.sql` via phpMyAdmin i den eksisterende portal-database. Den tilføjer versionskontrol til brandprofilen og bevarer eksisterende indhold. Den kan køres igen. Kommer du fra tidligere faser, anvendes migration 003–006 først i rækkefølge. Importér aldrig hele schema/seed over eksisterende data. Din config.php er bevaret. Nye installationer bruger det samlede schema.sql.
 
-Fase 5–9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-4-test.md`.
+**Brug Brand:** Admin → Kunder → vælg kunden → **Brand**. Gem brandprofilen, og opret/redigér personaer, pillars og hashtag-sæt i formularerne. Rækkefølge angives med et helt tal; laveste tal vises først. En pillar, som bruges på opslag eller hashtag-sæt, kan ikke slettes, før tilknytningerne er flyttet/fjernet. Eksisterende pillars i contentplanen genbruges, så ændringer også vises dér.
+
+Under **Brandmaterialer** markeres hver enkelt af kundens filer med Ja/Nej. Upload foregår i kundens contentbank fra admin. Brandmarkeringen ændrer ikke delingen: mappen skal være delt, og en eventuel shootplan skal være delt eller afsluttet, før kunden kan se og hente filen. Brand-download virker også, når kunden ikke har Content-modulet. Slå **Brand** til under kundens **Moduler**, når kunden skal have adgang. Gemte brandændringer vises med det samme, mens modulet er aktivt; der er ikke et særskilt kladdeflow for brandet.
+
+**Tilføj Analyse:** gå til Admin → Kunder → vælg kunden → Moduler, og slå **Analyse** til for den relevante Social Media Management-kunde. Analyse er et særskilt tilvalg; det tilføjes ikke automatisk ud fra aftalens navn. Grafisk design-kunden i testdata har det slået fra. Når modulet er slået fra, er både menu, analyser og rapportbilleder beskyttet mod direkte adgang, medmindre billedet også er tilgængeligt via et andet aktivt modul.
+
+Vælg derefter fanen **Analyse**, vælg måned, og åbn **Opret eller redigér**. Indtast månedens samlede tal og dine tre vurderinger. Vælg eventuelt op til tre forskellige udgivne opslag fra samme måned og virksomhed. Gem som **Kladde** eller **Publiceret**. En eksisterende analyse kan afpubliceres ved at gemme den som kladde. Billeder kræver fortsat en delt mappe og en delt/afsluttet tilknyttet shootplan. Der sendes ingen ny mailtype ved publicering af analyser.
+
+Fase 8–9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-7-test.md`.
 
 ## Lokal opsætning med MAMP og PhpStorm
 
@@ -38,8 +46,8 @@ Alle starter med **`SkiftMig!2026`** og tvinges til at vælge en anden adgangsko
 
 1. Opret en **separat produktionsdatabase** og en databasebruger i one.coms kontrolpanel. Importér kun `schema.sql`. Brug aldrig test-seed eller testadgangskoder på et offentligt produktionsmiljø.
 2. Opret første admin med et lokalt genereret hash: kør `php -r 'echo password_hash("DIN_EGEN_MIDLERTIDIGE_ADGANGSKODE", PASSWORD_DEFAULT), PHP_EOL;'` i MAMP-terminalen. Vælg mindst 10 tegn; del ikke koden eller hash via URL. Indsæt via phpMyAdmins formular i `users`: `company_id=NULL`, `role=admin`, navn/email, hash, `must_change_password=1`, `active=1`, `session_version=1`. De andre felter har standardværdier. Vælg en permanent adgangskode ved første login.
-3. Upload hele `kundeportal/` uden for offentlig document root, og peg **portal.ma-designmarketing.dk** på `kundeportal/public/`. Konfigurér PHP 8.1+ og HTTPS. Kontrollér one.coms faktiske muligheder for subdomænets document root.
-4. Opret `config/config.php` på webhotellet med produktionens databaseværdier, `base_url=https://portal.ma-designmarketing.dk`, `session_secure=true`, `debug=false` og et entydigt `session_name` (fx `ma_portal_prod`). Denne fil er git-ignoreret og må aldrig ligge i `public/`.
+3. Upload hele `kundeportal/` uden for offentlig document root, og peg **kundeportal.ma-designmarketing.dk** på `kundeportal/public/`. Konfigurér PHP 8.1+ og HTTPS. Kontrollér one.coms faktiske muligheder for subdomænets document root.
+4. Opret `config/config.php` på webhotellet med produktionens databaseværdier, `base_url=https://kundeportal.ma-designmarketing.dk`, `session_secure=true`, `debug=false` og et entydigt `session_name` (fx `ma_portal_prod`). Denne fil er git-ignoreret og må aldrig ligge i `public/`.
 5. Kontrollér skriveadgang til storage og mailafsenderen `info@ma-designmarketing.dk`. Hent loggen via SFTP, hvis noget fejler. Ingen kommandolinje er nødvendig på webhotellet.
 6. Hvis document root ikke kan peges på `public/`, uploades hele mappen til subdomænets rod. Den øverste `.htaccess` omskriver internt til `public/`. `base_url` er stadig subdomænets rod. Der må ikke ligge en anden `index.html` i denne rod.
 7. Kontrollér beskyttelsen med direkte URL'er: `/config/config.php`, `/database/seed.sql`, `/storage/uploads/1/11111111111111111111111111111111.png`, `/app/bootstrap.php`, `/bin/cron.php`, `/tests/security.php` og `/.gitignore` skal give 403/404, aldrig filindhold. Kontrollér også `/public/../config/` med et HTTP-værktøj, der bevarer stien.
@@ -159,7 +167,7 @@ Manuel accepttest:
 
 ### Hos kunden
 
-Overblikket viser kun indhold for aktiverede moduler: ventende godkendelser (når kundegodkendelse er slået til), næste godkendte/planlagte udgivelse, ulæste beskeder fra admin, seneste publicerede analyse, brand/content-links og forbrug. Contentplanen er bygget i fase 4. De øvrige fagmoduler beholder deres pladsholdersider indtil fase 5–8. En kladdeanalyse vises aldrig som den seneste publicerede analyse.
+Overblikket viser kun indhold for aktiverede moduler: ventende godkendelser (når kundegodkendelse er slået til), næste godkendte/planlagte udgivelse, ulæste beskeder fra admin, seneste publicerede analyse, brand/content-links og forbrug. Contentplanen er bygget i fase 4. Contentbanken er tilføjet i fase 5; analyse, brand og beskedtråd færdiggøres i fase 6–8. En kladdeanalyse vises aldrig som den seneste publicerede analyse.
 
 Din aftale (`/aftale`) viser pakkebeskrivelse, opgaveoversigt, vilkår og eventuelt et sikkert HTTP(S)-fakturalink. Kunden kan kun læse. Der vises venlige tomme tilstande, hvis aftale, faktura eller målere endnu ikke er tilføjet.
 
@@ -244,7 +252,7 @@ Gemning og kundebeslutninger bruger versionskontrol og låsning. Åbner du samme
 
 `post_notifications` gemmer mailhændelsen i samme transaktion som opslag/beslutning. Mail sendes først efter commit. Fejl logges privat og forsøges tidligst igen efter 15 minutter ved en senere sidevisning/cron. Et accepteret forsøg gensendes ikke ved almindelige gentagne requests. Forældede invitationer om tidligere opslagsversioner bliver ikke gensendt. Modtageradressen opdateres ved retry fra kundens aktuelle kontaktadresse eller config.admin_email. Mail() betyder stadig serveraccept, ikke en indbakkekvittering; et udfald lige mellem afsendelse og registrering kan ikke give absolut exactly-once uden en ekstern mailtjeneste.
 
-`/fil/{id}` kræver login og virksomhedsejerskab. Kundeadgang kræver content-modulet, et brandmateriale med brand-modulet eller en fil, der er knyttet til et opslag med contentplan-modulet. Admin kan læse alle kunders filer; preview er afgrænset til den valgte kunde. MIME, tilfældigt filnavn og den faktiske storage-sti kontrolleres; ingen filsti kommer direkte fra requesten. Video/range og HEAD understøttes. PDF sendes som download. Upload er stadig fase 5.
+`/fil/{id}` kræver login og virksomhedsejerskab. Kundeadgang kræver content-modulet, et brandmateriale med brand-modulet eller en fil, der er knyttet til et opslag med contentplan-modulet. Admin kan læse alle kunders filer; preview er afgrænset til den valgte kunde. MIME, tilfældigt filnavn og den faktiske storage-sti kontrolleres; ingen filsti kommer direkte fra requesten. Video/range og HEAD understøttes. PDF sendes som download. Upload sker fra adminens contentbank i fase 5.
 
 ### Test af fase 4
 
@@ -271,3 +279,98 @@ Manuel accepttest:
 4. Vælg en kort auto-frist eller et nært tidspunkt i test. En normal sidevisning skal auto-godkende én gang; preview skal hverken godkende, kommentere eller sende mail.
 5. Sortér admin-griddet med mus og pileknapper, gem, og kontrollér kundens grid. Prøv også placeringstal uden JavaScript. Datoer skal være bevaret.
 6. Test private filer som rigtig kunde, forkert kunde, admin og preview. Kontrollér videoafspilning/seek og download i din browser. Test mobil, tastatur, labels og fokus.
+
+## Fase 5 · contentbank og shootplaner
+
+### Arbejdsmodel
+
+Efter Emmas afklaring er denne fase **adminstyret**: admin opretter mapper, uploader filer og opretter/redigerer shootplaner. Kunden ser det, admin deler med sin virksomhed, downloader og kommenterer delte shootplaner. Det oprindelige ønske om kundeupload til “Fra kunden” er erstattet. En eventuel eksisterende mappe med dette navn er blot en almindelig adminstyret mappe; nye seed-data kalder den “Ekstra materiale”. Login, kundegodkendelser og øvrige eksisterende rettigheder er bevaret.
+
+### Admin → Kunde → Content
+
+1. **Opret shootplan:** titel, dansk dato/tid, sted, beskrivelse og tjekliste med ét punkt pr. linje. Nye planer er kladder. Vælg **Delt med kunden**, når planen er klar. En delt plan kræver dato/tid. Afsluttede planer vises som læsearkiv hos kunden med de eksisterende kommentarer.
+2. **Opret mappe:** vælg navn, rækkefølge og eventuel shootplan. Nye mapper er kladder. En plan kan have flere mapper. En mappe kan kun knyttes til en plan hos samme virksomhed.
+3. **Upload:** åbn mappen, og vælg flere filer. Filtyper: JPG/JPEG, PNG, WEBP, GIF, MP4, MOV og PDF. Uploadgrænsen er fortsat 25 MB pr. fil i config; lavere PHP-servergrænser respekteres. UI viser de faktiske grænser og højst 20 filer ad gangen. Det præcise maksimum afhænger også af PHP max_file_uploads. Filernes størrelse/type/antal kontrolleres igen på serveren. En afvist fil afviser hele den modtagne batch.
+4. **Del materialet:** markér “Del mappe og filer med kunden”. En mappe knyttet til en kladdeshootplan forbliver dog skjult, indtil planen deles. Filer, der tilføjes en allerede delt/synlig mappe, bliver synlige med det samme; uploadformularen fortæller dette før upload.
+5. **Tilbagetræk:** fjern deling på mappen eller sæt shootplanen tilbage i kladde. Listen, direkte fil-links og contentplanens medier følger samme synlighed. Privat materiale kan ikke kundegodkendes eller automatisk godkendes, før det deles. Kunden kan stadig sende kommentarer/ændringsønsker om opslaget.
+6. **Kommentarer:** admin og kunde bruger samme tråd på delte shootplaner. Admin kan også kommentere kladder; de kommentarer bliver synlige ved deling. Kunden kan kun skrive, mens planen er delt, og kan læse historikken efter afslutning. Kommentarerne sender ikke ekstra mailnotifikationer i denne fase.
+
+Mapper og planer bruger versionskontrol. En gammel adminfane kan ikke overskrive en nyere deling/redigering. Upload er kun tilgængelig for rigtig admin, ikke kunde eller “Se som kunde”. Alle POST-formularer har CSRF. Kunden kan ikke vælge en anden virksomheds mappe/plan via URL eller formular.
+
+### Kundens visning
+
+`/content` viser delte mapper og delte/afsluttede shootplaner. `/content/mappe/{id}` viser billeder/video som previews, filnavn, størrelse, dato, brugt/ubrugt og download. “Brugt” betyder, at filen indgår i et opslags indhold via post_files, uanset status. Ren brug som grid-billede vises særskilt. Private mapper/filer vises hverken her, via direkte `/fil/{id}`, i brandadgang eller som medier i contentplanen.
+
+Kladdeplaner er private. En tilknyttet mappe kræver både egen deling og en delt/afsluttet plan. Eksisterende mapper sættes ikke pludselig private ved migrationen, så tidligere publicerede opslag fortsat kan vise deres indhold. Ingen filer flyttes, slettes eller omdøbes af migrationen.
+
+### PHP og storage
+
+- Appens per-filgrænse sættes i config.max_upload_bytes. Den eksisterende værdi 25 MB er ikke ændret.
+- PHP skal have file_uploads slået til. Kontrollér upload_max_filesize, post_max_size, max_file_uploads, midlertidig uploadmappe og lagerplads i dit lokale/hostede miljø. Eksempel: upload_max_filesize=25M og post_max_size=128M. Den samlede grænse gælder hele requesten, inklusive felter/headers; vælg færre filer, hvis en batch bliver for stor. I MAMP skal den rigtige PHP-version/php.ini bruges og serveren genstartes efter ændring.
+- Frontend hjælper med antal, størrelse og samlet størrelse, men er ikke sikkerhedskontrollen. For stor samlet POST giver en dansk 413-side, også når PHP har fjernet formularfelterne før appen ser dem. Det skjulte antal hjælper med at opdage filer, som PHP har afkortet fra en stor batch. Uden JavaScript skal den viste filgrænse pr. batch følges; PHP kan afkorte for mange valgte filer.
+- Backend accepterer kun faktiske HTTP-uploads (`is_uploaded_file`), kontrollerer faktisk størrelse og MIME med fileinfo samt filendelsen. Billeder får desuden et getimagesize-tjek. Browserens oplyste MIME-type er ikke betroet.
+- Filer gemmes under storage/uploads/{company_id}/ med tilfældige 32-hex-navne og MIME-afledt endelse. Originalnavn bruges kun som metadata. Mapper/filer skal være skrivbare for PHP; der bruges 0750/0640, ikke 777. Symlinkmapper accepteres ikke. Original storage/config er ikke brugt af testene.
+- Alle filer i en modtaget batch valideres før flytning. Metadata gemmes i én transaktion. Ved almindelig disk-/DB-fejl rulles metadata tilbage, og nye diskfiler ryddes op. Ved et ukendt commit-/forbindelsesudfald bevares filerne konservativt, så en mulig gennemført commit ikke efterlades med slettede filer; kontrollér den private log ved sådan en driftsfejl.
+- Udlevering sker fortsat via adgangskontrolleret filroute, med korrekt MIME, download og Range/HEAD fra fase 4. PDF downloades. PHP-GD, ffmpeg, Composer og build-værktøjer kræves ikke af uploadfunktionen.
+
+### Test af fase 5
+
+Brug kun en separat testkopi/config og en isoleret database med test i navnet. Importér migration 005, eller brug en helt ny seed-database. Domænetesten opretter egne fiktive fixtures, som deaktiveres efter test:
+
+```sh
+php kundeportal/tests/phase5.php
+node kundeportal/tests/phase5_upload_ui.js
+node kundeportal/tests/phase4_grid.js
+```
+
+Node bruges kun til valgfri hændelseslogik-test, ikke i produktionsportalen. HTTP-testen kræver en **ny** seed-database, en **separat portal-kopi i en tempmappe**, fiktive filer fra database/fixtures, lokal mail-capture og PHP-testserveren fra den tidligere vejledning. Sæt OPcache fra i testserveren, når testconfig skifter database hurtigt. I den isolerede config anvendes max_upload_bytes=2048 og PHP post_max_size=64K, upload_max_filesize=25M/max_file_uploads=20 for at teste grænser uden store filer. De små JPEG/WEBP-testbilleder er indlejret i scriptet; ingen billedbiblioteker behøves.
+
+```sh
+python3 kundeportal/tests/phase5_http_check.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-mail.eml --site-root /private/tmp/DIN-ISOLEREDE-TESTKOPI --confirm-isolated-test
+```
+
+Testen ændrer fiktive koder og indhold og gemmer/sletter kun filer i testkopien. Kør ikke mod din normale portal/storage. De tidligere HTTP-tests kræver hver sin friske seed-database. Resultater og begrænsninger står i docs/fase-5-test.md.
+
+Manuel accept:
+
+1. Importér migration 005 efter backup. Opret en kladdeshootplan og en mappe knyttet til den. Upload et par billeder og en video fra admin.
+2. Log ind som kunden i en separat session. Kladdeplan/mappe/filer må ikke ses, heller ikke via kendte links. Del mappen alene; kladdeplanen skal stadig holde materialet privat.
+3. Del shootplanen. Kunden skal nu kunne se/download materialet og kommentere planen, uden opret-/uploadfunktioner.
+4. Kommentér fra begge roller. Afslut shootet; kunden kan læse historikken, men ikke skrive nye kommentarer.
+5. Træk mappens deling tilbage. Direkte fil-links og contentplanens medievisning skal også afvises. Kontrollér kunde- og auto-godkendelse, hvis et ventende opslag bruger den private fil.
+6. Test forkert filtype, for store filer og flere filer. Kontrollér, at fejl ikke giver en delvist gemt modtaget batch. Test også “Se som kunde”, mobil, tastatur/fokus, download og videoafspilning i din browser.
+
+## Test af fase 6
+
+Importér migration 006 inden test af en eksisterende testdatabase. På en ny, isoleret database importeres schema og seed. Brug en separat portal-kopi og config; test aldrig mod produktionsdata.
+
+```sh
+php kundeportal/tests/phase6.php
+python3 kundeportal/tests/phase6_http_check.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-test-mail.eml --confirm-isolated-test
+```
+
+CLI-testen kræver et databasenavn med `test`, opretter kun fiktive testopslag/analyser og rydder dem igen. HTTP-testen kræver en frisk seed-database, skifter testkontiernes adgangskoder, ændrer moduler/analyser og bruger lokal mailopsamling. Brug testserveropsætningen beskrevet ovenfor, med OPcache slået fra. Den må ikke bruge rigtig mailafsendelse.
+
+Test manuelt som admin: tilføj Analyse til en SMM-kunde, opret en månedsanalyse med tal og topopslag, gem som kladde, kontrollér med “Se som kunde”, publicér og kontrollér igen. Log ind som grafisk design-kunden og kontrollér, at Analyse ikke er tilgængelig. Prøv også et forældet åbent redigeringsvindue: gemning skal afvises, indtil siden genindlæses. Kontrollér layout, fokus og grafer på desktop og mobil.
+
+Udvikling sammenlignes kun med den præcist foregående kalendermåneds publicerede analyse. Ved en tidligere værdi på 0 vises den absolutte ændring, mens procenten ikke kan beregnes; 0 til 0 vises som 0 %. Ved rækkevidde 0 vises ingen engagement-rate. Graferne viser 12 kalendermåneder frem til den valgte måned med separate skalaer for følgere/rækkevidde og huller ved manglende analyser. Tabellen under graferne gør tallene tilgængelige uden at aflæse SVG.
+
+## Test af fase 7
+
+Brug en separat testkopi med fiktive data, egen config og en database med `test` i navnet. Importér migration 007, hvis testdatabasen allerede er oprettet. En frisk installation bruger schema og seed.
+
+```sh
+php kundeportal/tests/phase7.php
+python3 kundeportal/tests/phase7_http_check.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-test-mail.eml --confirm-isolated-test
+```
+
+CLI-testen opretter en fiktiv virksomhed og rydder den op igen. HTTP-testen kræver en frisk seed-database og den lokale testserver med mailopsamling beskrevet ovenfor. Den ændrer testkontiers adgangskoder, moduler, brandindhold og mappedeling. Brug aldrig disse tests mod produktion eller rigtig mailafsendelse.
+
+Manuel kontrol:
+
+1. Log ind som admin, åbn Studio Glød → Brand, og redigér profil, personaer, pillars og hashtags. Kontrollér resultatet via “Se som kunde”.
+2. Kontrollér, at kunden kun kan læse og hente materiale, og at den anden kunde ikke kan se det samme brand eller hente filerne.
+3. Markér en fil som brandmateriale, og prøv hentning med kun Brand-modulet aktivt. Gør mappen privat: filnavn og download skal forsvinde hos kunden.
+4. Prøv at slette en pillar med tilknyttede opslag. Fjern/flyt tilknytningerne før sletning. Kontrollér også, at redigering af navn og farve vises i contentplanen.
+5. Åbn to redigeringsvinduer. Gem i det første og derefter det andet: den gamle version skal afvises med besked om at genindlæse.
+6. Kontrollér mobil/desktop, tastaturnavigation, fokus, labels, lange tekster og tomme tilstande. Denne visuelle kontrol afventer din gennemgang.

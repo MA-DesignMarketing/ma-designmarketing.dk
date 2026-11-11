@@ -47,14 +47,14 @@ check($captured === 'abc123', 'Dynamisk routeparameter');
 $_POST['email'] = ['malformed'];
 check($request->input('email') === '', 'Array-input afvises');
 
-$config['base_url'] = 'http://portal.ma-designmarketing.dk';
+$config['base_url'] = 'http://kundeportal.ma-designmarketing.dk';
 try {
     Config::load($config);
     check(false, 'Offentlig HTTP skal afvises');
 } catch (RuntimeException $error) {
     check(true, 'Offentlig HTTP afvist');
 }
-$config['base_url'] = 'https://portal.ma-designmarketing.dk';
+$config['base_url'] = 'https://kundeportal.ma-designmarketing.dk';
 try {
     Config::load($config);
     check(false, 'Offentlig usikker cookie skal afvises');

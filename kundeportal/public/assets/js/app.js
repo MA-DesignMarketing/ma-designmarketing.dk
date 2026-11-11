@@ -53,3 +53,20 @@ if (grid) {
     refresh(); button.focus();
   });
 }
+
+// Hjælp før upload; serveren kontrollerer også antal, størrelse og faktisk filtype.
+for (const form of document.querySelectorAll('[data-upload-form]')) {
+  const input = form.querySelector('input[type="file"]');
+  const count = form.querySelector('[name="file_count"]');
+  const message = form.querySelector('[data-upload-message]');
+  input.addEventListener('change', () => {
+    const files = [...input.files];
+    count.value = files.length;
+    let error = '';
+    if (files.length > Number(input.dataset.maxFiles)) error = 'Du har valgt for mange filer. Vælg færre ad gangen.';
+    else if (files.some(file => file.size > Number(input.dataset.maxBytes))) error = 'En fil er for stor. Vælg en mindre fil.';
+    if (!error && files.length && Number(input.dataset.maxPost) > 0 && files.reduce((sum, file) => sum + file.size, 0) + files.length * 2048 + 4096 > Number(input.dataset.maxPost)) error = 'Filerne er samlet for store. Vælg færre filer.';
+    input.setCustomValidity(error);
+    message.textContent = error || (files.length ? files.length + (files.length === 1 ? ' fil valgt.' : ' filer valgt.') : '');
+  });
+}

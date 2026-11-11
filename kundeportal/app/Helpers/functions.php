@@ -54,3 +54,10 @@ function money_number(float|int|string $amount): string
 {
     return number_format((float) $amount, (float) $amount === floor((float) $amount) ? 0 : 2, ',', '.');
 }
+
+function byte_size(int $bytes): string
+{
+    if ($bytes >= 1048576) { return decimal_number($bytes / 1048576) . ' MB'; }
+    if ($bytes >= 1024) { return decimal_number($bytes / 1024) . ' KB'; }
+    return $bytes . ' bytes';
+}
