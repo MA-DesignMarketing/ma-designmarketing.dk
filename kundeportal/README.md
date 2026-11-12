@@ -26,6 +26,20 @@ Vælg derefter fanen **Analyse**, vælg måned, og åbn **Opret eller redigér**
 
 Alle ni faser er implementeret lokalt. Se `docs/kravspecifikation-kundeportal.md` og den aktuelle afleveringsrapport `docs/fase-9-test.md`.
 
+## Åbn portalen fra PhpStorm Preview
+
+Kundeportal-knappen bruger `http://localhost:8000/`, når hjemmesiden åbnes som lokal fil eller via localhost/PhpStorm Preview. På den offentlige hjemmeside bruger knappen fortsat `https://kundeportal.ma-designmarketing.dk`. Subdomænet viser først portalen, når den er uploadet og sat op hos one.com.
+
+Din lokale config er sat til `http://localhost:8000` med database på port 3306. Start fra projektets rod i PhpStorms Terminal:
+
+```sh
+bash kundeportal/bin/start-local.sh
+```
+
+Hold terminalen åben, genindlæs hjemmesiden i Chrome, og klik **Kundeportal**. Du kan også åbne `http://localhost:8000/login` direkte. Stop serveren med Ctrl+C. Scriptet kræver PHP 8.1+ og en kørende database. Hvis PHP ikke findes i PATH, kan du sætte `MA_PORTAL_PHP` til din fulde PHP-sti. PhpStorm Preview alene starter ikke denne separate portalserver.
+
+Lokal opstart gemmer testmails i `storage/logs/local-mail.eml`, så de ikke sendes til rigtige modtagere. Åbn filen lokalt for at finde fx nulstillingslinks. Scriptet, mailfilen og lokale SQL-backups må ikke gøres offentlige. Upload ikke testmails eller backups. Lokale backups ligger i `storage/backups/` og er git-ignoreret. Den manglende migration 008 blev importeret i den lokale database den 12. november 2026 efter SQL-backup; eksisterende data er bevaret.
+
 ## Lokal opsætning med MAMP og PhpStorm
 
 1. Installér/start MAMP med **PHP 8.1 eller nyere** og MariaDB/MySQL-porten. MAMP leveres ofte med MySQL; den målrettede produktion er MariaDB. Brug helst MariaDB 10.6+ også til den endelige integrationstest. PHP skal have `pdo_mysql`, `session`, `filter`, `fileinfo` og `json`.

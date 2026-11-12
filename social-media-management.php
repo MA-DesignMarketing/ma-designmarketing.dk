@@ -99,6 +99,7 @@ $startPris = beregnPris($v['opslag'], $v['stories'], $v['shoot'], $opslagValg, $
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/portal-link.js" defer></script>
 </head>
 <body>
 
@@ -116,7 +117,7 @@ $startPris = beregnPris($v['opslag'], $v['stories'], $v['shoot'], $opslagValg, $
       <li><a href="./#faq">FAQ</a></li>
     </ul>
     <div class="nav-actions">
-      <a href="https://kundeportal.ma-designmarketing.dk" class="btn btn-ghost">Kundeportal</a>
+      <a href="https://kundeportal.ma-designmarketing.dk" class="btn btn-ghost" data-customer-portal>Kundeportal</a>
       <a href="#beregner" class="btn btn-primary">Beregn pris</a>
     </div>
   </div>
