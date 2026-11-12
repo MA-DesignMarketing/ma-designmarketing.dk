@@ -16,7 +16,7 @@ final class File
 
     public function forCompany(int $companyId): array
     {
-        $q = Database::connection()->prepare('SELECT * FROM files WHERE company_id=:company_id ORDER BY folder_id,original_name,id');
+        $q = Database::connection()->prepare('SELECT * FROM files WHERE company_id=:company_id AND folder_id IS NOT NULL ORDER BY folder_id,original_name,id');
         $q->execute(['company_id' => $companyId]);
         return $q->fetchAll();
     }
@@ -42,10 +42,10 @@ final class File
         return (bool) $query->fetchColumn();
     }
 
-    public function create(int $companyId, int $folderId, int $adminId, array $data): int
+    public function create(int $companyId, ?int $folderId, int $userId, array $data): int
     {
         $query = Database::connection()->prepare('INSERT INTO files (company_id,folder_id,original_name,stored_name,mime,size,uploaded_by,is_brand_asset) VALUES (:company_id,:folder_id,:original_name,:stored_name,:mime,:size,:uploaded_by,0)');
-        $query->execute(['company_id' => $companyId, 'folder_id' => $folderId, 'uploaded_by' => $adminId, 'original_name' => $data['original_name'], 'stored_name' => $data['stored_name'], 'mime' => $data['mime'], 'size' => $data['size']]);
+        $query->execute(['company_id' => $companyId, 'folder_id' => $folderId, 'uploaded_by' => $userId, 'original_name' => $data['original_name'], 'stored_name' => $data['stored_name'], 'mime' => $data['mime'], 'size' => $data['size']]);
         return (int) Database::connection()->lastInsertId();
     }
 }

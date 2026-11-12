@@ -17,11 +17,12 @@ final class FileController
             $file = (new File())->find((int)$id);
         } else {
             $file = (new CompanyResource())->findOwned('files', (int)$id);
-            if (!(new File())->clientVisible((int) $id, Auth::companyId())) { Response::error(404); }
             $modules = (new CompanyModule())->enabled(Auth::companyId());
-            $allowed = (in_array('analytics', $modules, true) && (new \App\Models\MonthlyReport())->exposesImage(Auth::companyId(), (int)$id)) || in_array('content', $modules, true) || (in_array('brand', $modules, true) && $file['is_brand_asset']) || (in_array('content_plan', $modules, true) && (new File())->onPost((int)$id, Auth::companyId()));
-            if (!$allowed) {
-                Response::error(404);
+            $messageFile = $file['folder_id'] === null && in_array('contact', $modules, true) && (new \App\Models\Message())->hasAttachment(Auth::companyId(), (int)$id);
+            if (!$messageFile) {
+                if (!(new File())->clientVisible((int)$id, Auth::companyId())) { Response::error(404); }
+                $allowed = (in_array('analytics', $modules, true) && (new \App\Models\MonthlyReport())->exposesImage(Auth::companyId(), (int)$id)) || in_array('content', $modules, true) || (in_array('brand', $modules, true) && $file['is_brand_asset']) || (in_array('content_plan', $modules, true) && (new File())->onPost((int)$id, Auth::companyId()));
+                if (!$allowed) { Response::error(404); }
             }
         }
         if (!$file || !preg_match('/^[a-f0-9]{32,64}\.(jpg|jpeg|png|webp|gif|mp4|mov|pdf)$/D', $file['stored_name'])) {

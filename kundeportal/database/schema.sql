@@ -148,7 +148,7 @@ CREATE TABLE folders (
 
 CREATE TABLE files (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, company_id BIGINT UNSIGNED NOT NULL,
- folder_id BIGINT UNSIGNED NOT NULL, original_name VARCHAR(255) NOT NULL,
+ folder_id BIGINT UNSIGNED NULL, original_name VARCHAR(255) NOT NULL,
  stored_name VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
  mime VARCHAR(100) NOT NULL, size BIGINT UNSIGNED NOT NULL, uploaded_by BIGINT UNSIGNED NOT NULL,
  is_brand_asset BOOLEAN NOT NULL DEFAULT 0,
@@ -200,13 +200,24 @@ CREATE TABLE comments (
 
 CREATE TABLE messages (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, company_id BIGINT UNSIGNED NOT NULL,
- user_id BIGINT UNSIGNED NOT NULL, body TEXT NOT NULL, file_id BIGINT UNSIGNED NULL,
+ user_id BIGINT UNSIGNED NOT NULL, request_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+ body TEXT NOT NULL, file_id BIGINT UNSIGNED NULL,
  read_by_admin_at DATETIME NULL, read_by_client_at DATETIME NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  FOREIGN KEY (company_id) REFERENCES companies(id), FOREIGN KEY (user_id) REFERENCES users(id),
  FOREIGN KEY (file_id, company_id) REFERENCES files(id, company_id),
+ UNIQUE KEY uq_message_request (user_id, request_key), UNIQUE KEY uq_message_company (id, company_id),
  INDEX idx_message_thread (company_id, created_at), INDEX idx_message_admin (read_by_admin_at, company_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS message_notifications (
+ message_id BIGINT UNSIGNED PRIMARY KEY, company_id BIGINT UNSIGNED NOT NULL,
+ recipient_role ENUM('admin','client') NOT NULL,
+ last_attempt_at DATETIME NULL, sent_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (message_id,company_id) REFERENCES messages(id,company_id) ON DELETE CASCADE,
+ INDEX idx_message_mail_pending (sent_at,last_attempt_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE monthly_reports (

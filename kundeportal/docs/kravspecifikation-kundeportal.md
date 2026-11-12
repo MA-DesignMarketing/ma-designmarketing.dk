@@ -101,3 +101,8 @@ Der oprettes én samlet analyse pr. måned for Social Media Management-kunder. A
 ### Levering · fase 7
 
 Brand redigeres kun fra admin og vises hos kunden, når Brand-modulet er aktivt. Brandprofil, personaer, pillars og hashtag-sæt gemmes med fælles versionskontrol, så forældede formularer afvises. Pillars genbruges fra contentplanen, og anvendte pillars beskyttes mod sletning. Brandmaterialer markeres enkeltvis fra kundens contentbank og følger fortsat mappe-/shootdeling. Kunder kan læse og downloade; der tilføjes ikke brandkommentarer eller kundeupload. Migration 007 bevarer eksisterende indhold. Se `fase-7-test.md`.
+
+
+### Levering · fase 8
+
+Kontakt mig er nu en beskedtråd pr. virksomhed med admin-indbakke og én valgfri vedhæftning pr. besked. Kunden kan sende beskeder og vedhæftninger her; contentbanken administreres fortsat af admin. Beskedvedhæftninger gemmes uden contentmappe og udleveres kun til den relevante kunde med Kontakt-modulet eller admin. Mailnotifikationer gemmes i en separat kø, forsøges igen efter fejl og indeholder kun et link til portalen. Læsestatus ændres kun for viste indgående beskeder og aldrig under preview. Migration 008 bevarer eksisterende beskeder og filer. Se `fase-8-test.md`.

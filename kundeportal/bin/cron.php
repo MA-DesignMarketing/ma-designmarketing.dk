@@ -10,3 +10,6 @@ $approved = (new App\Services\ApprovalService())->check();
 echo "Automatisk godkendte opslag: " . $approved . PHP_EOL;
 $completed = (new App\Services\MeterService())->checkAll();
 echo "Forbrugsadvarsler afsluttet: " . $completed . PHP_EOL;
+
+(new App\Services\MessageService())->flush();
+echo "Beskednotifikationer behandlet." . PHP_EOL;

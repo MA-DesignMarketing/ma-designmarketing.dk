@@ -9,3 +9,4 @@ declare(strict_types=1);
 <a href="<?= e(url('/admin/kunder/' . $company['id'] . $suffix)) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
 <?php endforeach; ?>
 </nav>
+<p><a href="<?= e(url('/admin/beskeder/'.$company['id'])) ?>">Kundens beskeder</a></p>

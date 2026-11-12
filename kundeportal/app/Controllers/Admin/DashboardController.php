@@ -9,6 +9,6 @@ final class DashboardController
 {
     public function index(Request $request): void
     {
-        View::render('admin/dashboard', ['title' => 'Dit arbejdsrum', 'user' => Auth::user(), 'upcomingShoots' => (new \App\Models\ShootPlan())->upcoming(), 'reviewPosts' => (new \App\Models\Post())->reviewDashboard()], 'admin');
+        View::render('admin/dashboard', ['unreadMessages' => (new \App\Models\Message())->unreadForAdmin(), 'title' => 'Dit arbejdsrum', 'user' => Auth::user(), 'upcomingShoots' => (new \App\Models\ShootPlan())->upcoming(), 'reviewPosts' => (new \App\Models\Post())->reviewDashboard()], 'admin');
     }
 }

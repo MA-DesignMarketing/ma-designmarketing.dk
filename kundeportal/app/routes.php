@@ -100,8 +100,15 @@ $brandAdmin = new App\Controllers\Admin\BrandController();
 $router->add('GET','/brand',[new App\Controllers\Client\BrandController(),'show'],[RequireAuth::class]);
 $router->add('GET','/admin/kunder/{id}/brand',[$brandAdmin,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/brand/{section}',[$brandAdmin,'update'],$admin);
+$contact = new App\Controllers\Client\ContactController();
+$messages = new App\Controllers\Admin\MessagesController();
+$router->add('GET','/kontakt',[$contact,'show'],[RequireAuth::class]);
+$router->add('POST','/kontakt',[$contact,'send'],[RequireAuth::class]);
+$router->add('GET','/admin/beskeder',[$messages,'index'],$admin);
+$router->add('GET','/admin/beskeder/{id}',[$messages,'show'],$admin);
+$router->add('POST','/admin/beskeder/{id}',[$messages,'send'],$admin);
 foreach (CompanyModule::LABELS as $module => [$label, $path]) {
-    if (in_array($module, ['agreement','content_plan','content','analytics','brand'], true)) {
+    if (in_array($module, ['agreement','content_plan','content','analytics','brand','contact'], true)) {
         continue;
     }
     $router->add('GET', $path, static function (App\Core\Request $request) use ($overview, $module): void {

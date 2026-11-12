@@ -19,6 +19,7 @@ final class RequireAuth
             Response::redirect('/konto');
         }
         if ($request->method() === 'GET' && !str_starts_with($request->path(), '/fil/') && !Auth::isPreviewing()) {
+            (new \App\Services\MessageService())->flush($user['role'] === 'client' ? (int) $user['company_id'] : null);
             (new \App\Services\ApprovalService())->check($user['role'] === 'client' ? (int) $user['company_id'] : null);
         }
     }

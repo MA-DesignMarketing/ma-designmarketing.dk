@@ -4,9 +4,15 @@ Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetek
 
 ## Status og fasegrænse
 
-**Fase 1–6 er godkendt. Fase 7 er implementeret og klar til din test:** Brand med brandanalyse, konkurrentanalyse, målgruppe, tone of voice, gør/gør ikke, personaer, content pillars, hashtag-sæt og brandmaterialer. Admin redigerer alt; kunder kan læse og hente delt materiale.
+**Fase 1–7 er godkendt. Fase 8 er implementeret og klar til din test:** Kontakt mig med én beskedtråd pr. virksomhed, én valgfri vedhæftning pr. besked, læsestatus, mailnotifikationer og samlet admin-indbakke. Kunden og admin kan sende beskeder. Contentbanken administreres fortsat kun af admin; kundens filupload er kun en beskedvedhæftning.
 
-**Opgradering fra fase 6:** tag databasebackup, og importér kun `database/migrations/007_brand.sql` via phpMyAdmin i den eksisterende portal-database. Den tilføjer versionskontrol til brandprofilen og bevarer eksisterende indhold. Den kan køres igen. Kommer du fra tidligere faser, anvendes migration 003–006 først i rækkefølge. Importér aldrig hele schema/seed over eksisterende data. Din config.php er bevaret. Nye installationer bruger det samlede schema.sql.
+**Opgradering fra fase 7:** tag databasebackup, og importér kun `database/migrations/008_messages.sql` via phpMyAdmin i den eksisterende portal-database. Den tilføjer formularnøgle, mailkø og mulighed for beskedfiler uden contentmappe. Eksisterende beskeder og contentfiler bevares. Migrationen kan køres igen. Kommer du fra tidligere faser, anvendes migration 003–007 først i rækkefølge. Importér aldrig hele schema/seed over eksisterende data. Din config.php er bevaret. Nye installationer bruger det samlede schema.sql.
+
+**Brug beskeder:** kunden åbner **Kontakt mig**. Admin åbner **Beskeder** i venstremenuen eller **Kundens beskeder** hos den enkelte kunde. Skriv en besked, og vælg eventuelt én fil. Beskedtekst er obligatorisk. Tilladte filtyper og uploadgrænse vises ved feltet. Beskedfiler gemmes privat og kan kun hentes af admin og den relevante kunde via `/fil/{id}`. De vises ikke i contentbanken eller i vælgerne til brand og opslag.
+
+En tråd viser de seneste 50 beskeder, ældste øverst og nyeste nederst. **Se ældre beskeder** åbner historikken. Kun viste indgående beskeder markeres læst. Læsestatus deles mellem kundebrugerne i samme virksomhed og mellem adminbrugere. “Se som kunde” ændrer ingen læsestatus og kan ikke sende beskeder. Gentagen indsendelse af samme formular opretter ikke dobbelt besked, fil eller mail.
+
+Kontakt mig skal være aktivt under kundens **Moduler**, og kunden skal være aktiv, før der kan sendes nye beskeder. Hvis modulet slås fra, mister kunden adgang til tråd og beskedfiler; admin kan stadig læse historikken. Eksisterende beskeder slettes ikke. Nye beskeder sender mail til modparten: kundens kontaktmail ved adminbeskeder og `admin_email` ved kundebeskeder. Mailen indeholder et loginbeskyttet link, ikke beskedtekst eller vedhæftning. Mislykkede notifikationer gemmes i kø og forsøges tidligst igen efter 15 minutter ved autentificerede HTML-sidevisninger eller via cron. Køen sættes på pause for inaktive kunder og deaktiveret Kontakt-modul. Filrequests, HEAD og preview sender ikke mails.
 
 **Brug Brand:** Admin → Kunder → vælg kunden → **Brand**. Gem brandprofilen, og opret/redigér personaer, pillars og hashtag-sæt i formularerne. Rækkefølge angives med et helt tal; laveste tal vises først. En pillar, som bruges på opslag eller hashtag-sæt, kan ikke slettes, før tilknytningerne er flyttet/fjernet. Eksisterende pillars i contentplanen genbruges, så ændringer også vises dér.
 
@@ -16,7 +22,7 @@ Under **Brandmaterialer** markeres hver enkelt af kundens filer med Ja/Nej. Uplo
 
 Vælg derefter fanen **Analyse**, vælg måned, og åbn **Opret eller redigér**. Indtast månedens samlede tal og dine tre vurderinger. Vælg eventuelt op til tre forskellige udgivne opslag fra samme måned og virksomhed. Gem som **Kladde** eller **Publiceret**. En eksisterende analyse kan afpubliceres ved at gemme den som kladde. Billeder kræver fortsat en delt mappe og en delt/afsluttet tilknyttet shootplan. Der sendes ingen ny mailtype ved publicering af analyser.
 
-Fase 8–9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-7-test.md`.
+Fase 9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-8-test.md`.
 
 ## Lokal opsætning med MAMP og PhpStorm
 
@@ -59,7 +65,7 @@ Upload en separat kopi til **test.ma-designmarketing.dk** med **egen database, c
 
 ### Valgfrit cron-job
 
-`bin/cron.php` er kun til CLI og kontrollerer forbrugsadvarsler hos aktive kunder med aftalemodulet slået til. Hvis dit miljø tilbyder PHP-cron, kan det køres fx hvert kvarter med den rigtige PHP-sti og portalens eksisterende config. Scriptet kan sende rigtige mails, så test altid med separat config/database og mail-capture først. Der kræves ikke cron på one.com: advarsler kontrolleres også ved kundens overblik/aftale, ved adminvisning af målere/timer og efter ændringer i forbrug/målere. Cron kontrollerer også automatisk godkendelse og forsøger igen med fejlede opslagsmails. Automatikken kører desuden ved almindelige, autentificerede HTML-sidevisninger. Den kører ikke på filrequests, HEAD eller under “Se som kunde”. Cron-filen må aldrig flyttes ind i public/.
+`bin/cron.php` er kun til CLI og kontrollerer forbrugsadvarsler hos aktive kunder med aftalemodulet slået til. Hvis dit miljø tilbyder PHP-cron, kan det køres fx hvert kvarter med den rigtige PHP-sti og portalens eksisterende config. Scriptet kan sende rigtige mails, så test altid med separat config/database og mail-capture først. Der kræves ikke cron på one.com: advarsler kontrolleres også ved kundens overblik/aftale, ved adminvisning af målere/timer og efter ændringer i forbrug/målere. Cron kontrollerer også automatisk godkendelse og forsøger igen med fejlede opslagsmails. Automatikken kører desuden ved almindelige, autentificerede HTML-sidevisninger. Den kører ikke på filrequests, HEAD eller under “Se som kunde”. Cron-filen må aldrig flyttes ind i public/. Cron forsøger fra fase 8 også igen med ventende beskednotifikationer.
 
 ## Sikkerhedsmodel
 
@@ -374,3 +380,24 @@ Manuel kontrol:
 4. Prøv at slette en pillar med tilknyttede opslag. Fjern/flyt tilknytningerne før sletning. Kontrollér også, at redigering af navn og farve vises i contentplanen.
 5. Åbn to redigeringsvinduer. Gem i det første og derefter det andet: den gamle version skal afvises med besked om at genindlæse.
 6. Kontrollér mobil/desktop, tastaturnavigation, fokus, labels, lange tekster og tomme tilstande. Denne visuelle kontrol afventer din gennemgang.
+
+## Test af fase 8
+
+Brug en separat testkopi med fiktive data, egen config, egen storage og en database med `test` i navnet. Importér migration 008 på en eksisterende fase 7-testdatabase. En frisk installation bruger schema og seed.
+
+```sh
+php kundeportal/tests/phase8.php
+python3 kundeportal/tests/phase8_http_check.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-test-mail.eml --site-root /private/tmp/ma-portal-test/site --confirm-isolated-test
+```
+
+CLI-testen bruger en falsk mailafsender, opretter kun fiktive beskeder og rydder dem op igen. HTTP-testen kræver en frisk seed-database og den lokale testserver med mailopsamling beskrevet ovenfor, `max_upload_bytes=2048`, `upload_max_filesize=25M` og `post_max_size=64K` i testmiljøet. `--site-root` skal være den separate portal-kopi under en tempmappe. Testen skifter seed-kontiernes koder, sender fiktive beskeder, uploader testbilleder og ændrer moduler. Brug aldrig den almindelige database eller rigtig mailafsendelse. Tøm mail-capture-filen før testen.
+
+Manuel kontrol:
+
+1. Log ind som kunde og admin i hver sit browservindue. Send beskeder begge veje. Kontrollér kundens overblik, admin-indbakken, dashboardets ulæste tæller og læsestatus efter åbning af tråden.
+2. Vedhæft en tilladt fil fra begge roller. Hent filen som den korrekte kunde. En anden kunde må ikke kunne hente den. Filen skal ikke optræde i brand- eller contentvælgeren.
+3. Prøv forkert filtype, for stor fil og tom besked. Fejlen skal være dansk, teksten skal bevares, og filen skal vælges igen. Ingen delvis besked eller fil må blive gemt.
+4. Åbn “Se som kunde”: læsning skal ikke fjerne kundens ulæste markering, og der må ikke være en sendefunktion.
+5. Slå Kontakt mig fra hos kunden: kunden skal miste adgang til både tråd og beskedfiler. Admin bevarer historikken og får en forklaring om at aktivere modulet for at sende.
+6. Test faktisk maillevering med kontrollerede adresser på testmiljøet. En accepteret PHP `mail()` garanterer ikke levering. Kontrollér afsender, dansk emne og korrekte rollebestemte links.
+7. Gennemgå desktop/mobil, tastaturnavigation, filfelt, lange beskeder og ældre sider. Denne visuelle kontrol afventer din gennemgang.

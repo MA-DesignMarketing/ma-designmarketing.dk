@@ -39,4 +39,10 @@ final class NotificationService
         $body="Hej,\n\n".$labels[$event['event']].":\n".$event['post_title']."\n\nSe opslaget og den aktuelle status her:\n".$link."\n\nVenlig hilsen\nEmma\nMA Design & Marketing\n";
         return (new Mailer())->send($event['recipient_email'],$labels[$event['event']],$body);
     }
+    public function messageEvent(array $event): bool
+    {
+        $link=url($event['recipient_role']==='admin'?'/admin/beskeder/'.$event['company_id']:'/kontakt');
+        $body="Hej,\n\nDu har fået en ny besked i kundeportalen for ".$event['company_name'].".\n\nLæs og besvar beskeden her:\n".$link."\n\nVenlig hilsen\nEmma\nMA Design & Marketing\n";
+        return (new Mailer())->send($event['recipient_email'],'Ny besked i kundeportalen',$body);
+    }
 }

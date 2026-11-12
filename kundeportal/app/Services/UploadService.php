@@ -38,26 +38,9 @@ final class UploadService
         $db->beginTransaction();
         try {
             if (!(new Company())->find($companyId,true) || !(new Folder())->findForCompany($folderId,$companyId,true)) { throw new \DomainException('Vælg en mappe hos denne kunde.'); }
-            $uploads = realpath(APP_ROOT . '/storage/uploads');
-            if ($uploads === false) { throw new \RuntimeException('Uploadmappen mangler.'); }
-            $directory = $uploads . DIRECTORY_SEPARATOR . $companyId;
-            if (is_link($directory)) { throw new \RuntimeException('Uploadmappen må ikke være et symlink.'); }
-            if (!is_dir($directory) && !mkdir($directory,0750)) { throw new \RuntimeException('Uploadmappen kunne ikke oprettes.'); }
-            if (realpath($directory) !== $directory || !is_writable($directory)) { throw new \RuntimeException('Uploadmappen er ikke skrivbar.'); }
             $ids = [];
             foreach ($files as $file) {
-                $target = null;
-                for ($attempt = 0; $attempt < 5; $attempt++) {
-                    $stored = bin2hex(random_bytes(16)) . '.' . $file['extension'];
-                    $candidate = $directory . '/' . $stored;
-                    $handle = @fopen($candidate,'x');
-                    if ($handle !== false) { fclose($handle); $target = $candidate; break; }
-                }
-                if ($target === null) { throw new \RuntimeException('Et sikkert filnavn kunne ikke oprettes.'); }
-                $paths[] = $target;
-                if (!move_uploaded_file($file['tmp_name'],$target)) { throw new \RuntimeException('Filen kunne ikke flyttes til storage.'); }
-                if (!chmod($target,0640)) { throw new \RuntimeException('Filens rettigheder kunne ikke sættes.'); }
-                $ids[] = (new File())->create($companyId,$folderId,(int) $user['id'],['original_name' => $file['original_name'], 'stored_name' => $stored, 'mime' => $file['mime'], 'size' => $file['size']]);
+                $ids[] = $this->store($companyId,$folderId,(int)$user['id'],$file,$paths);
             }
             $db->commit();
             return $ids;
@@ -68,6 +51,44 @@ final class UploadService
             if ($safeToRemove) { foreach ($paths as $path) { if (is_file($path) && !unlink($path)) { error_log('En ny uploadfil kunne ikke ryddes op efter fejl.'); } } }
             throw $error;
         }
+    }
+
+    public function attachment(int $companyId,array $input,array &$paths): ?int
+    {
+        $user=Auth::user();
+        if(!$user||Auth::isPreviewing()||($user['role']!=='admin'&&(int)$user['company_id']!==$companyId)||!Database::connection()->inTransaction()){
+            throw new \DomainException('Du kan ikke vedhæfte filer her.');
+        }
+        $company=(new Company())->find($companyId);
+        if(!$company||!$company['active']||!in_array('contact',(new \App\Models\CompanyModule())->enabled($companyId),true)){
+            throw new \DomainException('Kontakt er ikke aktiv hos kunden.');
+        }
+        if($input===[]){return null;}
+        if(($input['error']??null)===[UPLOAD_ERR_NO_FILE]){return null;}
+        $files=$this->validate($input,'1');
+        return $this->store($companyId,null,(int)$user['id'],$files[0],$paths);
+    }
+
+    private function store(int $companyId,?int $folderId,int $userId,array $file,array &$paths): int
+    {
+        $uploads = realpath(APP_ROOT . '/storage/uploads');
+        if ($uploads === false) { throw new \RuntimeException('Uploadmappen mangler.'); }
+        $directory = $uploads . DIRECTORY_SEPARATOR . $companyId;
+        if (is_link($directory)) { throw new \RuntimeException('Uploadmappen må ikke være et symlink.'); }
+        if (!is_dir($directory) && !mkdir($directory,0750)) { throw new \RuntimeException('Uploadmappen kunne ikke oprettes.'); }
+        if (realpath($directory) !== $directory || !is_writable($directory)) { throw new \RuntimeException('Uploadmappen er ikke skrivbar.'); }
+        $target = null;
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $stored = bin2hex(random_bytes(16)) . '.' . $file['extension'];
+            $candidate = $directory . '/' . $stored;
+            $handle = @fopen($candidate,'x');
+            if ($handle !== false) { fclose($handle); $target = $candidate; break; }
+        }
+        if ($target === null) { throw new \RuntimeException('Et sikkert filnavn kunne ikke oprettes.'); }
+        $paths[] = $target;
+        if (!move_uploaded_file($file['tmp_name'],$target)) { throw new \RuntimeException('Filen kunne ikke flyttes til storage.'); }
+        if (!chmod($target,0640)) { throw new \RuntimeException('Filens rettigheder kunne ikke sættes.'); }
+        return (new File())->create($companyId,$folderId,$userId,['original_name' => $file['original_name'], 'stored_name' => $stored, 'mime' => $file['mime'], 'size' => $file['size']]);
     }
 
     private function validate(array $input, string $expectedCount): array
