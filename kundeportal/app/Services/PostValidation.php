@@ -52,7 +52,7 @@ final class PostValidation
         }
         foreach ($ids as $id) {
             if (!is_string($id) || !ctype_digit($id) || strlen($id)>18 || (int)$id<1) {
-                $errors['files'] = 'Vælg filer fra kundens contentbank.';
+                $errors['files'] = 'Vælg færdige filer på opslaget.';
                 continue;
             }
             $position = $request->input('position_' . $id);

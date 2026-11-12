@@ -1,52 +1,29 @@
 <?php
 declare(strict_types=1);
-
 namespace App\Models;
-
 use App\Core\Database;
-
 final class Folder
 {
-    public const VISIBLE = "f.shared = 1 AND (f.shoot_plan_id IS NULL OR sp.status IN ('shared','done'))";
-
-    public function forCompany(int $companyId, bool $client = false): array
+    public const VISIBLE='f.shared=1';
+    public function find(int $id): ?array
     {
-        $sql = 'SELECT f.*, sp.title AS shoot_title, sp.status AS shoot_status, (SELECT COUNT(*) FROM files fi WHERE fi.folder_id=f.id AND fi.company_id=f.company_id) AS file_count FROM folders f LEFT JOIN shoot_plans sp ON sp.id=f.shoot_plan_id AND sp.company_id=f.company_id WHERE f.company_id=:company_id';
-        if ($client) {
-            $sql .= ' AND ' . self::VISIBLE;
-        }
-        $query = Database::connection()->prepare($sql . ' ORDER BY f.sort_order,f.id');
-        $query->execute(['company_id' => $companyId]);
-        return $query->fetchAll();
+        $q=Database::connection()->prepare('SELECT * FROM folders WHERE id=:id');$q->execute(['id'=>$id]);return $q->fetch()?:null;
     }
-
-    public function findForCompany(int $id, int $companyId, bool $lock = false): ?array
+    public function forCompany(int $companyId,bool $client=false): array
     {
-        $sql = 'SELECT f.*, sp.title AS shoot_title, sp.status AS shoot_status FROM folders f LEFT JOIN shoot_plans sp ON sp.id=f.shoot_plan_id AND sp.company_id=f.company_id WHERE f.id=:id AND f.company_id=:company_id';
-        if ($lock) {
-            $sql .= ' FOR UPDATE';
-        }
-        $query = Database::connection()->prepare($sql);
-        $query->execute(['id' => $id, 'company_id' => $companyId]);
-        return $query->fetch() ?: null;
+        $q=Database::connection()->prepare('SELECT * FROM folders WHERE company_id=:company_id'.($client?' AND shared=1 AND drive_url IS NOT NULL':'').' ORDER BY name,id');
+        $q->execute(['company_id'=>$companyId]);$rows=$q->fetchAll();
+        return $client?array_values(array_filter($rows,fn(array $row):bool=>\App\Services\ContentValidation::driveUrl($row['drive_url']??''))):$rows;
     }
-
-    public function isVisible(array $folder): bool
+    public function findForCompany(int $id,int $companyId,bool $lock=false): ?array
     {
-        return (bool) $folder['shared'] && ($folder['shoot_plan_id'] === null || in_array($folder['shoot_status'], ['shared','done'], true));
+        $q=Database::connection()->prepare('SELECT * FROM folders WHERE id=:id AND company_id=:company_id'.($lock?' FOR UPDATE':''));$q->execute(['id'=>$id,'company_id'=>$companyId]);return $q->fetch()?:null;
     }
-
-    public function save(int $companyId, array $values, ?int $id = null): int
+    public function isVisible(array $folder): bool {return (bool)$folder['shared']&&\App\Services\ContentValidation::driveUrl($folder['drive_url']??'');}
+    public function save(int $companyId,array $values,?int $id=null): int
     {
-        $params = ['company_id' => $companyId, 'name' => $values['name'], 'shoot_plan_id' => $values['shoot_plan_id'] === '' ? null : (int) $values['shoot_plan_id'], 'sort_order' => $values['sort_order'], 'shared' => $values['shared']];
-        $sql = $id === null
-            ? 'INSERT INTO folders (company_id,name,shoot_plan_id,sort_order,shared) VALUES (:company_id,:name,:shoot_plan_id,:sort_order,:shared)'
-            : 'UPDATE folders SET name=:name,shoot_plan_id=:shoot_plan_id,sort_order=:sort_order,shared=:shared,version=version+1 WHERE id=:id AND company_id=:company_id';
-        if ($id !== null) {
-            $params['id'] = $id;
-        }
-        $query = Database::connection()->prepare($sql);
-        $query->execute($params);
-        return $id ?? (int) Database::connection()->lastInsertId();
+        $data=['company_id'=>$companyId,'name'=>$values['name'],'drive_url'=>$values['drive_url'],'shared'=>$values['shared']];
+        $sql=$id===null?'INSERT INTO folders(company_id,name,drive_url,shared) VALUES (:company_id,:name,:drive_url,:shared)':'UPDATE folders SET name=:name,drive_url=:drive_url,shared=:shared,version=version+1 WHERE company_id=:company_id AND id=:id';
+        if($id!==null){$data['id']=$id;}$q=Database::connection()->prepare($sql);$q->execute($data);return $id??(int)Database::connection()->lastInsertId();
     }
 }

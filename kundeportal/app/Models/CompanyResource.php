@@ -25,7 +25,8 @@ final class CompanyResource
         }
         $ownerKey = self::TABLES[$table];
         $primaryKey = $table === 'brand_profiles' ? 'company_id' : 'id';
-        $statement = Database::connection()->prepare("SELECT * FROM {$table} WHERE {$primaryKey} = :id AND {$ownerKey} = :company_id");
+        $columns = $table === 'companies' ? Company::CLIENT_COLUMNS : '*';
+        $statement = Database::connection()->prepare("SELECT {$columns} FROM {$table} WHERE {$primaryKey} = :id AND {$ownerKey} = :company_id");
         $statement->execute(['id' => $id, 'company_id' => Auth::companyId()]);
         $resource = $statement->fetch();
         if (!$resource) {

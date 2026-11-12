@@ -61,3 +61,19 @@ function byte_size(int $bytes): string
     if ($bytes >= 1024) { return decimal_number($bytes / 1024) . ' KB'; }
     return $bytes . ' bytes';
 }
+
+function linked_text(string $text): string
+{
+    $escaped = e($text);
+    return preg_replace_callback('~https?://[^\s<>]+~iu', static function(array $match): string {
+        $candidate = $match[0];
+        // Afslut ved escaped citationstegn/HTML og tegnsætning efter et link.
+        $parts = preg_split('/(&quot;|&#0*39;|&lt;|&gt;)/i', $candidate, 2, PREG_SPLIT_DELIM_CAPTURE);
+        $url = rtrim($parts[0], '.,;:!?)');
+        $suffix = substr($candidate, strlen($url));
+        $raw = html_entity_decode($url, ENT_QUOTES, 'UTF-8');
+        $parsed = parse_url($raw);
+        if (!filter_var($raw, FILTER_VALIDATE_URL) || !in_array(strtolower($parsed['scheme']??''), ['http','https'], true) || empty($parsed['host'])) { return $candidate; }
+        return '<a href="'.e($raw).'" target="_blank" rel="noopener noreferrer nofollow">'.$url.'</a>'.$suffix;
+    }, $escaped) ?? $escaped;
+}

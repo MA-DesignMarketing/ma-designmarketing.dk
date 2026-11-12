@@ -26,14 +26,14 @@ final class ContentController
     {
         $data = $this->data($request);
         $folder = $this->ownedFolder($id);
-        View::render('client/folder', $data + ['folder' => $folder, 'files' => (new File())->forFolder((int)$folder['id'], Auth::companyId())], 'client');
+        View::render('client/folder',$data+['folder'=>$folder],'client');
     }
 
     public function shoot(Request $request, string $id): void
     {
         $data = $this->data($request);
         $plan = $this->ownedPlan($id);
-        $folders = array_values(array_filter((new Folder())->forCompany(Auth::companyId(), true), static fn(array $folder):bool => (int)$folder['shoot_plan_id'] === (int)$plan['id']));
+        $folders = [];
         $state = FormState::pull('shoot-comment:' . $plan['id'], ['body' => '']);
         View::render('client/shoot-plan', $data + $state + ['plan' => $plan, 'folders' => $folders, 'comments' => (new Comment())->forShootPlan((int)$plan['id'], Auth::companyId()), 'canComment' => $plan['status'] === 'shared'], 'client');
     }

@@ -7,6 +7,13 @@ use App\Core\Database;
 
 final class Post
 {
+    public function acrossCompanies(array $period,array $companyIds): array
+    {
+        if(!$companyIds){return [];}
+        $q=Database::connection()->prepare('SELECT p.*,c.name AS company_name FROM posts p JOIN companies c ON c.id=p.company_id WHERE p.publish_at>=? AND p.publish_at<? AND p.company_id IN ('.implode(',',array_fill(0,count($companyIds),'?')).') ORDER BY p.publish_at,p.id');
+        $q->execute(array_merge([$period['utc_start'],$period['utc_end']],$companyIds));return $q->fetchAll();
+    }
+
     public function publishedCount(int $companyId, bool $stories, ?string $start, ?string $end): int
     {
         $sql = "SELECT COUNT(*) FROM posts WHERE company_id = :company_id AND status = 'published' AND " . ($stories ? "type = 'story'" : "type <> 'story'");
@@ -33,7 +40,7 @@ final class Post
         $query->execute(['company_id' => $companyId, 'now' => $now]);
         return $query->fetch() ?: null;
     }
-    public const TYPES = ['post' => 'Opslag', 'carousel' => 'Karrusel', 'reel' => 'Reel', 'long_reel' => 'Lang reel', 'story' => 'Story'];
+    public const TYPES = ['post' => 'Opslag', 'carousel' => 'Carousel', 'reel' => 'Reel', 'long_reel' => 'Long Reel', 'story' => 'Story'];
     public const STATUSES = ['idea' => 'Idé', 'in_progress' => 'Under udarbejdelse', 'awaiting_approval' => 'Til godkendelse', 'approved' => 'Godkendt', 'changes_requested' => 'Ændring ønsket', 'scheduled' => 'Planlagt', 'published' => 'Udgivet'];
     public function findForCompany(int $id, int $companyId, bool $lock = false): ?array
     {

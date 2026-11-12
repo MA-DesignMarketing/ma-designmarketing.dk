@@ -222,3 +222,5 @@ p,h1,h2,h3,h4,dd,td,th,summary,a{overflow-wrap:anywhere}
 @media(max-width:400px){.portal-main{padding-left:16px;padding-right:16px}.sidebar{padding:18px 16px}.card{padding:20px}.post-metadata{grid-template-columns:1fr;gap:4px}.post-metadata dd{margin-bottom:12px}.company-tabs{gap:4px}.company-tabs a{padding:8px 12px}}
 
 .chart-axis{stroke:var(--brown)}.chart-point{fill:var(--brown)}.chart-series{stroke:var(--chart)}
+
+.menu-badge{display:inline-grid;place-items:center;min-width:22px;min-height:22px;padding:0 6px;margin-left:6px;background:var(--brown);color:var(--white);border-radius:20px;font-size:11px;font-weight:700}.calendar-tag{display:block;border:1px solid var(--line);border-radius:8px;background:var(--white);padding:3px 5px;font-size:10px;margin-top:5px}.filter-form{margin:20px 0}.filter-form select{max-width:100%}.status-dot{background:var(--brown)}.status-dot.is-active{background:var(--peach)}.drive-folder-image{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px}.drive-folder-placeholder{display:grid;place-items:center;aspect-ratio:16/10;background:var(--white);border-radius:12px}.finished-upload{margin-top:25px}

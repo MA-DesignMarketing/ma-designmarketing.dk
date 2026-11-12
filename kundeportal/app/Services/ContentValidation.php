@@ -8,15 +8,20 @@ use App\Models\ShootPlan;
 
 final class ContentValidation
 {
+    public static function driveUrl(string $value): bool
+    {
+        $parts=parse_url($value);
+        return strlen($value)<=2048&&filter_var($value,FILTER_VALIDATE_URL)!==false&&strtolower($parts['scheme']??'')==='https'&&strtolower($parts['host']??'')==='drive.google.com'&&!isset($parts['user'])&&!isset($parts['pass'])&&(!isset($parts['port'])||$parts['port']===443);
+    }
+
     public static function folder(Request $request): array
     {
         $data = [];
-        foreach (['name','shoot_plan_id','sort_order','version'] as $key) { $data[$key] = trim($request->input($key)); }
+        foreach (['name','drive_url','version'] as $key) { $data[$key] = trim($request->input($key)); }
         $data['shared'] = (int) ($request->input('shared') === '1');
         $errors = [];
         if ($data['name'] === '' || !self::text($data['name'],180)) { $errors['name'] = 'Skriv et mappenavn på højst 180 tegn.'; }
-        if ($data['shoot_plan_id'] !== '' && (!ctype_digit($data['shoot_plan_id']) || strlen($data['shoot_plan_id']) > 18 || (int) $data['shoot_plan_id'] < 1)) { $errors['shoot_plan_id'] = 'Vælg en shootplan fra listen.'; }
-        if (!preg_match('/^-?[0-9]{1,9}$/D',$data['sort_order'])) { $errors['sort_order'] = 'Skriv et helt tal som rækkefølge.'; }
+        if (!self::driveUrl($data['drive_url'])) { $errors['drive_url'] = 'Brug en https-adresse på drive.google.com.'; }
         if (!ctype_digit($data['version']) || strlen($data['version']) > 10) { $errors['version'] = 'Genindlæs formularen, og prøv igen.'; }
         return [$data,$errors];
     }

@@ -75,3 +75,17 @@ for (const form of document.querySelectorAll('[data-upload-form]')) {
 
 // Gør valideringsfejl lette at finde med tastatur og skærmlæser.
 document.querySelector('[data-form-errors]')?.focus();
+
+// Bevar hele filvalget, også hvis PHP afkorter en stor multipart-upload.
+const postUploadForm = document.querySelector('[data-post-upload-form]');
+if (postUploadForm) {
+  const gridInput = postUploadForm.querySelector('[name="grid_upload[]"]');
+  const contentInput = postUploadForm.querySelector('[name="content_uploads[]"]');
+  const updateUploadCounts = () => {
+    postUploadForm.querySelector('[name="grid_upload_count"]').value = gridInput.files.length;
+    postUploadForm.querySelector('[name="content_upload_count"]').value = contentInput.files.length;
+  };
+  gridInput.addEventListener('change', updateUploadCounts);
+  contentInput.addEventListener('change', updateUploadCounts);
+  postUploadForm.addEventListener('submit', updateUploadCounts);
+}

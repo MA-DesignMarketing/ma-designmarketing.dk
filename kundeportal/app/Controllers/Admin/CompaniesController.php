@@ -17,7 +17,7 @@ final class CompaniesController extends AdminController
     public function create(Request $request): void
     {
         $state = FormState::pull('company:new', [
-            'name' => '', 'cvr' => '', 'contact_email' => '', 'active' => 1,
+            'contact_name'=>'','contact_phone'=>'','internal_note'=>'','name' => '', 'cvr' => '', 'contact_email' => '', 'active' => 1,
             'approval_enabled' => 1, 'auto_approve_hours' => '48', 'modules' => ['agreement', 'contact'],
         ]);
         $this->render('companies/create', $state + ['title' => 'Opret kunde']);
@@ -33,16 +33,8 @@ final class CompaniesController extends AdminController
             FormState::save('company:new', $values, $errors);
             Response::redirect('/admin/kunder/ny');
         }
-        $db = Database::connection();
-        $db->beginTransaction();
-        try {
-            $id = (new Company())->create($values);
-            (new CompanyModule())->replace($id, $values['modules']);
-            $db->commit();
-        } catch (\Throwable $error) {
-            $db->rollBack();
-            throw $error;
-        }
+        try{$id=(new \App\Services\CompanyService())->save($values,null,$request->uploads('contract'));}
+        catch(\DomainException $error){FormState::save('company:new',$values,[$error->getMessage()]);Response::redirect('/admin/kunder/ny');}
         Session::flash('Kunden er oprettet. Du kan nu oprette kundens brugere.');
         Response::redirect('/admin/kunder/' . $id . '/brugere');
     }
@@ -62,8 +54,8 @@ final class CompaniesController extends AdminController
         if ($errors) {
             FormState::save('company:' . $company['id'], $values, $errors);
         } else {
-            (new Company())->update((int) $company['id'], $values);
-            Session::flash('Kundens oplysninger er gemt.');
+            try{(new \App\Services\CompanyService())->save($values,(int)$company['id'],$request->uploads('contract'));Session::flash('Kundens oplysninger er gemt.');}
+            catch(\DomainException $error){FormState::save('company:'.$company['id'],$values,[$error->getMessage()]);}
         }
         Response::redirect('/admin/kunder/' . $company['id']);
     }

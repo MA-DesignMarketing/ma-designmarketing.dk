@@ -1,0 +1,11 @@
+<?php declare(strict_types=1);
+$calendarSelection=$calendarAll?['all']:$calendarIds;
+$reviewSelection=$reviewAll?['all']:$reviewIds;
+$dashboardQuery=['calendar_companies'=>$calendarSelection,'review_companies'=>$reviewSelection]; ?>
+<section class="usage-section"><h2>Fælleskalender</h2><form method="get" action="<?= e(url('/admin')) ?>" class="card filter-form">
+<?php foreach($reviewSelection as $value): ?><input type="hidden" name="review_companies[]" value="<?= e($value) ?>"><?php endforeach; ?>
+<label for="dashboard-month">Måned</label><input id="dashboard-month" name="maaned" type="month" value="<?= e($period['key']) ?>" required>
+<?php $allSelected=$calendarAll;$filterName='calendar_companies';$filterLabel='fælleskalender';$selectedIds=$calendarIds;require APP_ROOT.'/app/Views/partials/dashboard-filter.php'; ?><button class="btn" type="submit">Vis kalender</button></form>
+<div class="plan-toolbar"><a href="<?= e(url('/admin?'.http_build_query($dashboardQuery+['maaned'=>$period['previous']]))) ?>">← Forrige</a><h3><?= e($period['label']) ?></h3><a href="<?= e(url('/admin?'.http_build_query($dashboardQuery+['maaned'=>$period['next']]))) ?>">Næste →</a></div>
+<div class="table-scroll" role="region" aria-label="Fælleskalender, rul vandret" tabindex="0"><table class="content-calendar"><thead><tr><?php foreach(['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'] as $label): ?><th scope="col"><?= e($label) ?></th><?php endforeach; ?></tr></thead><tbody>
+<?php $day=$period['start']->modify('-'.((int)$period['start']->format('N')-1).' days');$last=$period['end']->modify('-1 day');$end=$last->modify('+'.(7-(int)$last->format('N')).' days');while($day<=$end): ?><tr><?php for($i=0;$i<7;$i++): $key=$day->format('Y-m-d'); ?><td class="<?= substr($key,0,7)!==$period['key']?'other-month':'' ?>"><time datetime="<?= e($key) ?>"><?= e($day->format('j')) ?></time><?php foreach($calendarDays[$key]??[] as $post): $showCustomer=true;$postEditPath='/admin/kunder/'.$post['company_id'].'/contentplan/'.$post['id'];require APP_ROOT.'/app/Views/partials/calendar-post.php';endforeach; ?></td><?php $day=$day->modify('+1 day');endfor; ?></tr><?php endwhile; ?></tbody></table></div><?php if(!$calendarDays): ?><p>Der er ingen opslag i denne måned for de valgte kunder.</p><?php endif; ?></section>

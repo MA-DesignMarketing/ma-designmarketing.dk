@@ -23,12 +23,13 @@ final class ApprovalService
         }
     }
 
-    public function save(int $companyId, array $data, ?int $postId = null): int
+    public function save(int $companyId, array $data, ?int $postId = null, array $uploads = []): int
     {
         if ((Auth::user()['role']??'') !== 'admin' || Auth::isPreviewing()) {
             throw new \DomainException('Du kan ikke ændre opslag i denne visning.');
         }
         $db = Database::connection();
+        $paths=[];
         $db->beginTransaction();
         try {
             $company = (new Company())->find($companyId, true);
@@ -40,6 +41,15 @@ final class ApprovalService
             if ($postId !== null && (!$old || (int)$old['version'] !== (int)$data['version'])) {
                 throw new \DomainException('Opslaget er ændret siden du åbnede det. Genindlæs siden før du gemmer.');
             }
+            $received=0;
+            foreach(['grid','content'] as $field){$errors=$uploads[$field]['error']??[];if(is_array($errors)){foreach($errors as $error){if($error!==UPLOAD_ERR_NO_FILE){$received++;}}}}
+            $limit=UploadService::limits()['count'];
+            if($received>$limit||($received>=$limit&&($uploads['grid_count']??'')===''&&($uploads['content_count']??'')==='')){throw new \DomainException('Vælg færre filer ad gangen, så hele uploaden kommer med.');}
+            $uploadService=new UploadService();
+            $gridUploads=$uploadService->postFiles($companyId,$uploads['grid']??[],$paths,true,$uploads['grid_count']??'');
+            $contentUploads=$uploadService->postFiles($companyId,$uploads['content']??[],$paths,false,$uploads['content_count']??'');
+            if($gridUploads){$data['grid_file_id']=(string)$gridUploads[0];}
+            $data['file_ids']=array_merge($data['file_ids'],$contentUploads);
             $pillar = $data['pillar_id'] === ''?null:(int)$data['pillar_id'];
             if ($pillar !== null && !in_array($pillar, array_map(static fn(array $p):int => (int)$p['id'], (new Pillar())->forCompany($companyId)), true)) {
                 throw new \DomainException('Den valgte pillar er ikke tilgængelig hos kunden.');
@@ -94,9 +104,8 @@ final class ApprovalService
             }
             $db->commit();
         } catch (\Throwable $e) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
+            $safe=false;try{if($db->inTransaction()){$db->rollBack();$safe=true;}}catch(\Throwable){}
+            if($safe){foreach($paths as $path){if(is_file($path)){unlink($path);}}}
             throw $e;
         }
         $this->flush($companyId);

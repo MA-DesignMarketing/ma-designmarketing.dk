@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require APP_ROOT . '/app/Views/partials/head.php';
+$menuUnread=$menuUnread??0;
 $currentPath = (new App\Core\Request())->path(); ?>
 <div class="portal-shell">
   <aside class="sidebar">
@@ -11,7 +12,7 @@ $currentPath = (new App\Core\Request())->path(); ?>
       <a href="<?= e(url('/')) ?>" <?= $currentPath === '/' ? 'aria-current="page"' : '' ?>>Overblik</a>
       <?php foreach (App\Models\CompanyModule::LABELS as $key => [$label, $path]): ?>
         <?php if (in_array($key, $modules, true)): ?>
-        <a href="<?= e(url($path)) ?>" <?= ($currentPath === $path || str_starts_with($currentPath, $path . '/')) ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <a href="<?= e(url($path)) ?>" <?= ($currentPath === $path || str_starts_with($currentPath, $path . '/')) ? 'aria-current="page"' : '' ?>><?= e($label) ?><?php if($key==='contact'): ?> <?php if($menuUnread>0): ?><span class="menu-badge" aria-hidden="true"><?= e($menuUnread) ?></span><span class="visually-hidden"> <?= e($menuUnread) ?> <?= $menuUnread===1?'ulæst besked':'ulæste beskeder' ?></span><?php endif; ?><?php endif; ?></a>
         <?php endif; ?>
       <?php endforeach; ?>
       <a href="<?= e(url('/konto')) ?>" <?= $currentPath === '/konto' ? 'aria-current="page"' : '' ?>>Din konto</a>

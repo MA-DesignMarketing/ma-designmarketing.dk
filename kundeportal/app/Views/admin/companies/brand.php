@@ -18,7 +18,7 @@ $base='/admin/kunder/'.$company['id'].'/brand';
 <?php foreach($groups[$kind] as $item): require APP_ROOT.'/app/Views/admin/companies/brand-item.php'; endforeach; ?>
 <?php $item=['id'=>0,'name'=>'','description'=>'','sort_order'=>0,'color'=>'#FEA77A','hashtags'=>'','pillar_id'=>''];require APP_ROOT.'/app/Views/admin/companies/brand-item.php'; ?>
 </section><?php endforeach; ?>
-<section class="card"><h2>Brandmaterialer</h2><p>Vælg, hvilke af kundens filer der er brandmaterialer. Filerne kan hentes af kunden, når mappen er delt. En tilknyttet shootplan skal også være delt eller afsluttet.</p><p><a href="<?= e(url('/admin/kunder/'.$company['id'].'/content')) ?>">Upload og administrér filer i contentbanken</a></p>
+<section class="card"><h2>Brandmaterialer</h2><p>Vælg, hvilke af kundens færdige filer der er brandmaterialer. Kunden kan hente de delte filer i Brand-modulet. Google Drev-mappernes deling styres separat.</p><p><a href="<?= e(url('/admin/kunder/'.$company['id'].'/contentplan')) ?>">Upload færdige filer på opslag i Contentplanen</a></p>
 <?php if(!$files): ?><p>Der er ingen filer hos denne kunde endnu.</p><?php endif; ?>
 <?php foreach($files as $file): ?><form class="brand-asset-form" method="post" action="<?= e(url($base.'/assets')) ?>"><?= csrf_field() ?><input type="hidden" name="version" value="<?= e($profile['version']) ?>"><input type="hidden" name="item_id" value="<?= e($file['id']) ?>">
 <p><a href="<?= e(url('/fil/'.$file['id'])) ?>"><?= e($file['original_name']) ?></a> · <?= $file['visible']?'Delt mappe':'Privat mappe eller shootplan' ?></p>

@@ -89,7 +89,7 @@ final class PostsController extends AdminController {
         $defaults['file_ids'] = $post?array_map(static fn(array $f):int => (int)$f['id'], (new PostFile())->forPost((int)$post['id'], (int)$company['id'])):[];
         $state = FormState::pull('post-form:' . $company['id'] . ':' . ($post['id']??'new'), $defaults);
         $data = $post?ContentView::detail($post):[];
-        $this->render('companies/post-form', $state + ['title' => $post?'Redigér opslag':'Opret opslag', 'company' => $company, 'tab' => 'posts', 'post' => $post, 'bank' => (new File())->forCompany((int)$company['id']), 'pillars' => (new Pillar())->forCompany((int)$company['id'])] + $data);
+        $this->render('companies/post-form', $state + ['title' => $post?'Redigér opslag':'Opret opslag', 'company' => $company, 'tab' => 'posts', 'post' => $post, 'bank' => $this->finishedFiles($post,(int)$company['id']), 'pillars' => (new Pillar())->forCompany((int)$company['id'])] + $data);
     }
 
     private function save(Request $request, array $company, ?array $post): void
@@ -98,7 +98,7 @@ final class PostsController extends AdminController {
         $base = '/admin/kunder/' . $company['id'] . '/contentplan';
         if (!$errors) {
             try {
-                $postId = (new ApprovalService())->save((int)$company['id'], $values, $post?(int)$post['id']:null);
+                $postId = (new ApprovalService())->save((int)$company['id'], $values, $post?(int)$post['id']:null,['grid'=>$request->uploads('grid_upload'),'content'=>$request->uploads('content_uploads'),'grid_count'=>$request->input('grid_upload_count'),'content_count'=>$request->input('content_upload_count')]);
                 Session::flash('Opslaget er gemt. Eventuelle mails sendes fra portalen.');
                 Response::redirect($base . '/' . $postId);
             } catch (\DomainException $e) {
@@ -107,6 +107,15 @@ final class PostsController extends AdminController {
         }
         FormState::save('post-form:' . $company['id'] . ':' . ($post['id']??'new'), $values, $errors);
         Response::redirect($base . '/' . ($post['id']??'ny'));
+    }
+
+    private function finishedFiles(?array $post,int $companyId): array
+    {
+        if(!$post){return [];}
+        $files=(new PostFile())->forPost((int)$post['id'],$companyId);$byId=[];
+        foreach($files as $file){$byId[(int)$file['id']]=$file;}
+        if($post['grid_file_id']){$file=(new File())->find((int)$post['grid_file_id']);if($file&&(int)$file['company_id']===$companyId){$byId[(int)$file['id']]=$file;}}
+        return array_values($byId);
     }
 
     private function post(string $id, int $companyId): array

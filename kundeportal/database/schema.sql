@@ -5,6 +5,8 @@ SET time_zone = '+00:00';
 
 CREATE TABLE companies (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ contact_name VARCHAR(180) NOT NULL DEFAULT '', contact_phone VARCHAR(50) NOT NULL DEFAULT '',
+ internal_note TEXT NULL, contract_stored_name VARCHAR(80) NULL, contract_original_name VARCHAR(255) NULL, contract_size BIGINT UNSIGNED NULL,
  name VARCHAR(180) NOT NULL, cvr VARCHAR(20) NULL, contact_email VARCHAR(254) NOT NULL,
  approval_enabled BOOLEAN NOT NULL DEFAULT 0,
  auto_approve_hours SMALLINT UNSIGNED NULL DEFAULT 48,
@@ -137,13 +139,12 @@ CREATE TABLE shoot_plans (
 
 CREATE TABLE folders (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, company_id BIGINT UNSIGNED NOT NULL,
- name VARCHAR(180) NOT NULL, shoot_plan_id BIGINT UNSIGNED NULL, sort_order INT NOT NULL DEFAULT 0,
+ name VARCHAR(180) NOT NULL, drive_url VARCHAR(2048) NULL, image_stored_name VARCHAR(80) NULL, image_mime VARCHAR(100) NULL, image_size BIGINT UNSIGNED NULL,
  shared BOOLEAN NOT NULL DEFAULT 0, version INT UNSIGNED NOT NULL DEFAULT 1,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  FOREIGN KEY (company_id) REFERENCES companies(id), UNIQUE KEY uq_folder_company (id, company_id),
- FOREIGN KEY (shoot_plan_id, company_id) REFERENCES shoot_plans(id, company_id),
- INDEX idx_folder_order (company_id, sort_order)
+ INDEX idx_folder_name (company_id, name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE files (
@@ -151,6 +152,8 @@ CREATE TABLE files (
  folder_id BIGINT UNSIGNED NULL, original_name VARCHAR(255) NOT NULL,
  stored_name VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
  mime VARCHAR(100) NOT NULL, size BIGINT UNSIGNED NOT NULL, uploaded_by BIGINT UNSIGNED NOT NULL,
+ client_visible BOOLEAN NOT NULL DEFAULT 0,
+ purpose ENUM('content','post','message') NOT NULL DEFAULT 'content',
  is_brand_asset BOOLEAN NOT NULL DEFAULT 0,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

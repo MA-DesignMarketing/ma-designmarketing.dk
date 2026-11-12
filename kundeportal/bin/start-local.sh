@@ -22,4 +22,4 @@ echo 'Kundeportalen starter på http://localhost:8000/'
 echo 'Testmails gemmes i storage/logs/local-mail.eml og sendes ikke til modtagerne.'
 echo 'Hold dette vindue åbent. Stop med Ctrl+C.'
 export MA_PORTAL_LOCAL_MAIL_FILE="$portal_mail"
-exec "$portal_php" -d opcache.enable=0 -d opcache.enable_cli=0 -d "sendmail_path=$portal_sendmail" -S localhost:8000 -t "$portal_root/public" "$portal_root/tests/server.php"
+exec "$portal_php" -d upload_max_filesize=25M -d post_max_size=64M -d opcache.enable=0 -d opcache.enable_cli=0 -d "sendmail_path=$portal_sendmail" -S localhost:8000 -t "$portal_root/public" "$portal_root/tests/server.php"

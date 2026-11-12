@@ -63,7 +63,7 @@ final class Auth
 
     public static function previewCompany(): ?array
     {
-        return self::isPreviewing() ? (new Company())->find((int) $_SESSION['preview_company_id']) : null;
+        return self::isPreviewing() ? (new Company())->forClient((int) $_SESSION['preview_company_id']) : null;
     }
 
     public static function clientUser(): array

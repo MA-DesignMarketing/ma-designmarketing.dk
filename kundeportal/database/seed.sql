@@ -12,6 +12,9 @@ SET @previous_month = DATE_SUB(@month, INTERVAL 2 MONTH);
 INSERT INTO companies (id, name, cvr, contact_email, approval_enabled, auto_approve_hours) VALUES
 (1, 'Studio Glød · testkunde', '00000001', 'kunde1@example.test', 1, 48),
 (2, 'Form & Farve · testkunde', '00000002', 'kunde2@example.test', 0, NULL);
+UPDATE companies SET contact_name='Sofie',contact_phone='12345678',internal_note='Kun til admin · fiktiv testnote' WHERE id=1;
+UPDATE companies SET contact_name='Mikkel',contact_phone='87654321',internal_note='Fiktiv intern designnote' WHERE id=2;
+UPDATE companies SET contract_stored_name='eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.pdf',contract_original_name='Fiktiv testkontrakt.pdf',contract_size=618 WHERE id=1;
 INSERT INTO users (id, company_id, role, name, email, password_hash) VALUES
 (1, NULL, 'admin', 'Emma', 'info@ma-designmarketing.dk', @seed_password),
 (2, 1, 'client', 'Sofie', 'kunde1@example.test', @seed_password),
@@ -50,17 +53,23 @@ Aftal hvem der er med på billeder', 'shared'),
 (2, 1, 'Tidligere shoot', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 20 DAY), 'Hos Studio Glød', 'Stemningsbilleder til denne måneds opslag.', 'Teamfoto
 Detaljer
 Lokalet', 'done');
-INSERT INTO folders (id, company_id, name, shoot_plan_id, sort_order) VALUES
-(1, 1, 'Månedens materiale', 2, 1), (2, 1, 'Ekstra materiale', NULL, 2),
-(3, 2, 'Designmateriale', NULL, 1), (4, 1, 'Brandmaterialer', NULL, 3);
--- Fiktive eksempelmapper er delt, så demonstrationens opslag kan vise billeder.
-UPDATE folders SET shared = 1;
+INSERT INTO folders (id,company_id,name,drive_url,shared) VALUES
+(1,1,'Månedens materiale','https://drive.google.com/drive/folders/MA_DEMO_MONTH',1),
+(2,1,'Ekstra materiale','https://drive.google.com/drive/folders/MA_DEMO_EXTRA',1),
+(3,2,'Designmateriale','https://drive.google.com/drive/folders/MA_DEMO_DESIGN',1),
+(4,1,'Brandmaterialer','https://drive.google.com/drive/folders/MA_DEMO_BRAND',1);
+UPDATE folders SET image_stored_name='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png',image_mime='image/png',image_size=719 WHERE id=1;
+UPDATE folders SET image_stored_name='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png',image_mime='image/png',image_size=956 WHERE id=2;
+UPDATE folders SET image_stored_name='cccccccccccccccccccccccccccccccccccccccccccccccc.png',image_mime='image/png',image_size=721 WHERE id=3;
+UPDATE folders SET image_stored_name='dddddddddddddddddddddddddddddddddddddddddddddddd.png',image_mime='image/png',image_size=957 WHERE id=4;
+-- Drive-links er fiktive og skal erstattes med kundens faktiske links.
 -- Fysiske PNG-testfiler findes i database/fixtures/{company_id}/. Kopiér til storage/uploads/.
 INSERT INTO files (id, company_id, folder_id, original_name, stored_name, mime, size, uploaded_by, is_brand_asset) VALUES
 (1, 1, 1, 'Stemning.png', '11111111111111111111111111111111.png', 'image/png', 719, 1, 0),
 (2, 1, 1, 'Detalje.png', '22222222222222222222222222222222.png', 'image/png', 956, 1, 0),
 (3, 1, 4, 'Brandfarve.png', '33333333333333333333333333333333.png', 'image/png', 957, 1, 1),
 (4, 2, 3, 'Designfarve.png', '44444444444444444444444444444444.png', 'image/png', 721, 1, 1);
+UPDATE files SET client_visible=1;
 INSERT INTO posts (id, company_id, title, pillar_id, type, publish_at, caption, hashtags, status, grid_file_id, approved_by, approved_at) VALUES
 (1, 1, 'Mød os i studiet', 1, 'post', DATE_ADD(@month, INTERVAL 1 DAY), 'Velkommen indenfor hos os.', '#studiogloed', 'published', 1, 2, DATE_SUB(@month, INTERVAL 1 DAY)),
 (2, 1, 'Et øjeblik fra hverdagen', 1, 'story', DATE_ADD(@month, INTERVAL 2 DAY), 'I dag tager vi dig med bag kulissen.', '', 'published', NULL, 2, @month),

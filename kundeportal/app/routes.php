@@ -83,7 +83,6 @@ $router->add('GET','/admin/kunder/{id}/content/mappe/ny',[$adminContent,'create'
 $router->add('POST','/admin/kunder/{id}/content/mappe',[$adminContent,'store'],$admin);
 $router->add('GET','/admin/kunder/{id}/content/mappe/{folderId}',[$adminContent,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/content/mappe/{folderId}',[$adminContent,'update'],$admin);
-$router->add('POST','/admin/kunder/{id}/content/mappe/{folderId}/upload',[$adminContent,'upload'],$admin);
 $router->add('GET','/admin/kunder/{id}/content/shootplan/ny',[$shoots,'create'],$admin);
 $router->add('POST','/admin/kunder/{id}/content/shootplan',[$shoots,'store'],$admin);
 $router->add('GET','/admin/kunder/{id}/content/shootplan/{planId}',[$shoots,'edit'],$admin);
@@ -100,6 +99,9 @@ $brandAdmin = new App\Controllers\Admin\BrandController();
 $router->add('GET','/brand',[new App\Controllers\Client\BrandController(),'show'],[RequireAuth::class]);
 $router->add('GET','/admin/kunder/{id}/brand',[$brandAdmin,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/brand/{section}',[$brandAdmin,'update'],$admin);
+$assets = new App\Controllers\AssetController();
+$router->add('GET','/admin/kunder/{id}/kontrakt',[$assets,'contract'],$admin);
+$router->add('GET','/mappebillede/{id}',[$assets,'folderImage'],[RequireAuth::class]);
 $contact = new App\Controllers\Client\ContactController();
 $messages = new App\Controllers\Admin\MessagesController();
 $router->add('GET','/kontakt',[$contact,'show'],[RequireAuth::class]);

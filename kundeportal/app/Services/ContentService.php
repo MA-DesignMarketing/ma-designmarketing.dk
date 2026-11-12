@@ -15,10 +15,11 @@ final class ContentService
         }
     }
 
-    public function folder(int $companyId, array $data, ?int $id = null): int
+    public function folder(int $companyId, array $data, ?int $id = null, array $image = []): int
     {
         $this->admin();
         $db = Database::connection();
+        $paths=[];$uploaded=null;$folder=null;
         $db->beginTransaction();
         try {
             if (!(new Company())->find($companyId, true)) {
@@ -28,15 +29,15 @@ final class ContentService
             if ($id !== null && (!$folder || (int) $folder['version'] !== (int) $data['version'])) {
                 throw new \DomainException('Mappen er ændret. Genindlæs siden før du gemmer.');
             }
-            if ($data['shoot_plan_id'] !== '' && !(new ShootPlan())->findForCompany((int) $data['shoot_plan_id'], $companyId, true)) {
-                throw new \DomainException('Vælg en shootplan hos denne kunde.');
-            }
             $saved = (new Folder())->save($companyId, $data, $id);
+            $uploaded=(new PrivateAssetService())->receive($companyId,$image,'image',$paths);
+            if($uploaded){$q=$db->prepare('UPDATE folders SET image_stored_name=:stored,image_mime=:mime,image_size=:size WHERE id=:id AND company_id=:company_id');$q->execute(['stored'=>$uploaded['stored_name'],'mime'=>$uploaded['mime'],'size'=>$uploaded['size'],'id'=>$saved,'company_id'=>$companyId]);}
             $db->commit();
+            if($uploaded&&$folder){PrivateAssetService::remove($companyId,$folder['image_stored_name']);}
             return $saved;
         } catch (\Throwable $error) {
-            if ($db->inTransaction()) { $db->rollBack(); }
-            throw $error;
+            $safe=false;try{if($db->inTransaction()){$db->rollBack();$safe=true;}}catch(\Throwable){}
+            if($safe){foreach($paths as $path){if(is_file($path)){unlink($path);}}}throw $error;
         }
     }
 

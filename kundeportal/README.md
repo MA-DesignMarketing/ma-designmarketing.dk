@@ -2,6 +2,54 @@
 
 Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetekst er dansk.
 
+## Seneste rettelser · migration 009
+
+De aftalte admin-/kundetilpasninger ligger i `database/migrations/009_portal_revisions.sql`. **Nulstil ikke databasen og genimportér ikke schema/seed over eksisterende data.** Den lokale database er ikke automatisk migreret som del af denne rettelse; kør backup og migration før du tester den opdaterede kode. Migrationen er testet to gange på kopier af det tidligere schema.
+
+- Overblik har fælleskalender med kunde/status/format og særskilt kundefilter til kalender og godkendelsesliste. Vælg én, flere eller alle kunder. Måned og valg bevares i URL'en.
+- Kundelisten har kontaktperson og telefon. Kontaktoplysningerne, kontrakten og intern kommentar gives kun til admin. Kundesider og preview bruger en eksplicit dataprojektion uden de nye private felter.
+- Kontrakter er PDF-filer på højst 5 MB i privat storage. Admin kan hente og erstatte dem. Ny kontrakt gemmes først, og den gamle fil fjernes efter vellykket gemning.
+- Contentbanken viser Google Drev-kort med navn, billede og **Del med kunden**. Linket skal være HTTPS på præcis `drive.google.com`. Rækkefølge og mappe-/shootkobling er fjernet; mapper sorteres alfabetisk. Shootplanerne bevares separat.
+- Upload af færdigt grid-billede og content sker direkte på opslag/story/reel i Contentplanen. Nyt content tilføjes efter eksisterende filer i valgt rækkefølge. Filer kan derefter ordnes/fjernes fra opslaget med de eksisterende placeringsfelter. Arbejdsfiler ligger i Google Drev.
+- De eksisterende lokale filer slettes ikke ved migration. Deres hidtidige adgang gemmes, før mappe-/shootkoblingen fjernes. Deling af et nyt Drive-kort ændrer derfor ikke gamle private eller færdige filers adgang. Content-modulet alene giver ikke længere adgang til gamle lokale contentbankfiler; de kræver en relevant tilknytning til opslag, brand eller analyse.
+- Ulæste beskeder vises som badges i adminens og kundens menu. `message_attachment_max_bytes` er 5 MB i config. Beskeder og kommentarer deler én helper, der escaper tekst og kun gør HTTP(S)-adresser klikbare.
+
+Eksisterende mapper får ikke gættede Drive-links. Mappebilledet er valgfrit for admin; uden billede vises en Google Drev-pladsholder. Tilføj det rigtige link og eventuelt billede i admin, og behold/vælg **Del med kunden**. Kontaktpersoner og telefonnumre for eksisterende virksomheder udfyldes af admin. Der er ikke opfundet personoplysninger ved migrationen.
+
+### Præcise lokale kommandoer
+
+Kør fra projektets rod. Disse værdier matcher din lokale config: host `127.0.0.1`, port `3306`, bruger `kundeportal`, database `kundeportal`. Når `-p` spørger, bruges databaseadgangskoden fra `kundeportal/config/config.php`.
+
+```sh
+mkdir -p kundeportal/storage/backups
+umask 077
+portal_backup="kundeportal/storage/backups/before-009-$(date +%Y%m%d-%H%M%S).sql"
+mariadb-dump -h 127.0.0.1 -P 3306 -u kundeportal -p --single-transaction --hex-blob --routines --triggers kundeportal > "$portal_backup"
+```
+
+Fortsæt kun, hvis backupkommandoen lykkedes og filen ikke er tom:
+
+```sh
+mariadb -h 127.0.0.1 -P 3306 -u kundeportal -p kundeportal < kundeportal/database/migrations/009_portal_revisions.sql
+```
+
+Genstart den lokale PHP-server med `bash kundeportal/bin/start-local.sh`, så PHPs uploadgrænser på 25 MB pr. fil og 64 MB pr. request er aktive. Besked-, kontrakt- og mappebilledgrænserne håndhæves fortsat til 5 MB i applikationen. Hvis port 8000 er i brug, skal den tidligere lokale portalserver stoppes først. Uploadgrænserne skal også være tilstrækkelige hos one.com/MAMP.
+
+På one.com: tag database-/filbackup, og importér **kun** `009_portal_revisions.sql` i den eksisterende database via phpMyAdmin. Tilføj `'message_attachment_max_bytes' => 5 * 1024 * 1024` til din eksisterende config ved upload. Den lokale config har fået netop denne nye værdi; øvrige indstillinger er bevaret, og en privat config-backup er gemt.
+
+Ved en **ny testinstallation** importeres det opdaterede schema og seed. Kopiér desuden `database/asset-fixtures/{company_id}/...` til `storage/company-assets/{company_id}/...` for de fiktive mappebilleder og demo-PDF-kontrakten. De fiktive seed-Drive-links skal erstattes af rigtige links. Importér aldrig seed på en eksisterende database eller i produktion.
+
+### Kort testliste for rettelserne
+
+1. **Admin-overblik:** vælg én/flere/alle kunder i begge filtre, genindlæs, skift måned og åbn et opslag. Kontrollér tre tags og fravær af Dine kunder/Ulæste beskeder-kortene.
+2. **Kunder:** opret/redigér kontaktperson og telefon; kontrollér kolonner og status-tooltip. Upload PDF på/over 5 MB, erstat den, og prøv download som kunde og under preview. Kontroller, at kontaktperson, telefon, kontrakt og intern note ikke findes i kundens HTML.
+3. **Content:** gem et gyldigt/ugyldigt Drive-link, upload et gyldigt/for stort billede, skift deling og kontrollér alfabetisk sortering. Ingen filupload, filvisning eller Brugt/Ubrugt i mapper. Shootplaner er stadig tilgængelige. Upload færdigt materiale direkte på et opslag.
+4. **Beskeder:** send begge veje; badges skal vises ved ulæste og forsvinde ved nul. Prøv præcis 5 MB og 5 MB + 1 byte. Prøv HTTP(S)-links, HTML og JavaScript-tekst i besked og kommentarer.
+5. **Kundespejl:** kontrollér kundens badge, kalenderens to tags uden Kunde, eget færdigt materiale og delte Drive-kort i ny fane. Andre kunders filer/billeder og admin-kontrakter skal afvises.
+6. **Migration:** kontroller bevarede antal kunder, opslag, filer og shootplaner. Gentag migrationen i en testdatabase og kontrollér, at gamle private filer stadig er private, selv hvis Drive-kortets deling ændres.
+
+Se `docs/rettelser-009-test.md` for automatiske resultater og afgrænsning.
+
 ## Status og fasegrænse
 
 **Fase 1–8 er godkendt. Fase 9 er implementeret og klar til din afsluttende gennemgang.** Portalen er gennemgået for adgangskontrol, kundeadskillelse, fejlhåndtering, tomme tilstande, mobilvisning og tastaturnavigation. Admin-dashboardet viser nu også aktive målere ved advarselsgrænsen. Besked-, brand-, analyse-, content- og aftalefunktionerne er bevaret.

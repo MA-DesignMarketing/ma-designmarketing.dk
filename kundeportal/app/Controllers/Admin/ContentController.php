@@ -37,23 +37,10 @@ final class ContentController extends AdminController
         $this->save($request, $company, $this->folder($folderId, (int)$company['id']));
     }
 
-    public function upload(Request $request, string $id, string $folderId): void
-    {
-        $company = $this->company($id);
-        $folder = $this->folder($folderId, (int)$company['id']);
-        try {
-            $ids = (new UploadService())->upload((int)$company['id'], (int)$folder['id'], $request->uploads('files'), $request->input('file_count'));
-            Session::flash(count($ids) . (count($ids) === 1?' fil er gemt i mappen.':' filer er gemt i mappen.'));
-        } catch (\DomainException $error) {
-            Session::flash($error->getMessage(), 'error');
-        }
-        Response::redirect('/admin/kunder/' . $company['id'] . '/content/mappe/' . $folder['id']);
-    }
-
     private function form(array $company, ?array $folder): void
     {
-        $state = FormState::pull('folder:' . $company['id'] . ':' . ($folder['id']??'new'), $folder??['name' => '', 'shoot_plan_id' => '', 'sort_order' => '0', 'shared' => 0, 'version' => '0']);
-        $this->render('companies/folder', $state + ['title' => $folder?'Redigér mappe':'Opret mappe', 'company' => $company, 'tab' => 'content', 'adminView' => true, 'folder' => $folder, 'plans' => (new ShootPlan())->forCompany((int)$company['id']), 'files' => $folder?(new File())->forFolder((int)$folder['id'], (int)$company['id']):[], 'limits' => UploadService::limits()]);
+        $state = FormState::pull('folder:' . $company['id'] . ':' . ($folder['id']??'new'), $folder??['name' => '', 'drive_url' => '', 'shared' => 0, 'version' => '0']);
+        $this->render('companies/folder', $state + ['title' => $folder?'Redigér mappe':'Opret mappe', 'company' => $company, 'tab' => 'content', 'adminView' => true, 'folder' => $folder, ]);
     }
 
     private function save(Request $request, array $company, ?array $folder): void
@@ -62,7 +49,7 @@ final class ContentController extends AdminController
         $base = '/admin/kunder/' . $company['id'] . '/content/mappe';
         if (!$errors) {
             try {
-                $id = (new ContentService())->folder((int)$company['id'], $values, $folder?(int)$folder['id']:null);
+                $id = (new ContentService())->folder((int)$company['id'], $values, $folder?(int)$folder['id']:null,$request->uploads('image'));
                 Session::flash('Mappen er gemt.');
                 Response::redirect($base . '/' . $id);
             } catch (\DomainException $error) {

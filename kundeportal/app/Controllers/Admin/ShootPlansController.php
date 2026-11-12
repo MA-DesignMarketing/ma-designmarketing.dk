@@ -49,7 +49,7 @@ final class ShootPlansController extends AdminController
         $defaults = $plan??['title' => '', 'shoot_date' => null, 'location' => '', 'description' => '', 'checklist' => '', 'status' => 'draft', 'version' => '0'];
         $defaults['shoot_date'] = ContentPeriod::localInput($defaults['shoot_date']);
         $state = FormState::pull('shoot:' . $company['id'] . ':' . ($plan['id']??'new'), $defaults);
-        $folders = $plan?array_values(array_filter((new Folder())->forCompany((int)$company['id']), static fn(array $folder):bool => (int)$folder['shoot_plan_id'] === (int)$plan['id'])):[];
+        $folders = [];
         $this->render('companies/shoot-plan', $state + ['title' => $plan?'Redigér shootplan':'Opret shootplan', 'company' => $company, 'tab' => 'content', 'plan' => $plan, 'folders' => $folders, 'comments' => $plan?(new Comment())->forShootPlan((int)$plan['id'], (int)$company['id']):[], 'canComment' => true]);
     }
 

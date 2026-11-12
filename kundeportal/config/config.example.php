@@ -9,6 +9,7 @@ return [
     'base_url' => 'https://kundeportal.ma-designmarketing.dk',
     'mail_from' => 'info@ma-designmarketing.dk',
     'admin_email' => 'info@ma-designmarketing.dk',
+    'message_attachment_max_bytes' => 5 * 1024 * 1024,
     'max_upload_bytes' => 25 * 1024 * 1024,
     'timezone' => 'Europe/Copenhagen',
     'debug' => false,

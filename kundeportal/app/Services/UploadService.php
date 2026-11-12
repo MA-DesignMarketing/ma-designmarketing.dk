@@ -13,6 +13,19 @@ final class UploadService
         'image/gif' => ['gif'], 'video/mp4' => ['mp4'], 'video/quicktime' => ['mov'], 'application/pdf' => ['pdf'],
     ];
 
+    public static function attachmentLimit(): int
+    {
+        return min(5*1024*1024,max(1,(int)Config::get('message_attachment_max_bytes',5*1024*1024)));
+    }
+
+    public function postFiles(int $companyId,array $input,array &$paths,bool $grid=false,string $expectedCount=''): array
+    {
+        if((Auth::user()['role']??'')!=='admin'||Auth::isPreviewing()||!Database::connection()->inTransaction()){throw new \DomainException('Kun admin kan uploade færdigt materiale til opslag.');}
+        if(!$input||($input['error']??null)===[UPLOAD_ERR_NO_FILE]){if($expectedCount!==''&&$expectedCount!=='0'){throw new \DomainException('Alle valgte filer kom ikke med. Vælg færre filer og prøv igen.');}return [];}
+        $files=$this->validate($input,$grid?'1':$expectedCount);$ids=[];
+        foreach($files as $file){if($grid&&!str_starts_with($file['mime'],'image/')){throw new \DomainException('Grid-billedet skal være et billede.');}$ids[]=$this->store($companyId,null,(int)Auth::user()['id'],$file,$paths,'post');}return $ids;
+    }
+
     public static function iniBytes(string $value): int
     {
         $value = trim($value);
@@ -65,11 +78,11 @@ final class UploadService
         }
         if($input===[]){return null;}
         if(($input['error']??null)===[UPLOAD_ERR_NO_FILE]){return null;}
-        $files=$this->validate($input,'1');
-        return $this->store($companyId,null,(int)$user['id'],$files[0],$paths);
+        $files=$this->validate($input,'1',self::attachmentLimit());
+        return $this->store($companyId,null,(int)$user['id'],$files[0],$paths,'message');
     }
 
-    private function store(int $companyId,?int $folderId,int $userId,array $file,array &$paths): int
+    private function store(int $companyId,?int $folderId,int $userId,array $file,array &$paths,string $purpose='content'): int
     {
         $uploads = realpath(APP_ROOT . '/storage/uploads');
         if ($uploads === false) { throw new \RuntimeException('Uploadmappen mangler.'); }
@@ -88,12 +101,13 @@ final class UploadService
         $paths[] = $target;
         if (!move_uploaded_file($file['tmp_name'],$target)) { throw new \RuntimeException('Filen kunne ikke flyttes til storage.'); }
         if (!chmod($target,0640)) { throw new \RuntimeException('Filens rettigheder kunne ikke sættes.'); }
-        return (new File())->create($companyId,$folderId,$userId,['original_name' => $file['original_name'], 'stored_name' => $stored, 'mime' => $file['mime'], 'size' => $file['size']]);
+        return (new File())->create($companyId,$folderId,$userId,['original_name' => $file['original_name'], 'stored_name' => $stored, 'mime' => $file['mime'], 'size' => $file['size'], 'purpose'=>$purpose]);
     }
 
-    private function validate(array $input, string $expectedCount): array
+    private function validate(array $input, string $expectedCount, ?int $maxBytes = null): array
     {
         $limits = self::limits();
+        if($maxBytes!==null){$phpLimit=self::iniBytes((string)ini_get('upload_max_filesize'));$limits['file']=$phpLimit>0?min($maxBytes,$phpLimit):$maxBytes;}
         if (!isset($input['name'],$input['tmp_name'],$input['error'],$input['size']) || !is_array($input['name']) || !is_array($input['tmp_name']) || !is_array($input['error']) || !is_array($input['size'])) { throw new \DomainException('Vælg mindst én fil til upload.'); }
         $count = count($input['name']);
         if ($count < 1 || $count > $limits['count']) { throw new \DomainException('Vælg mellem 1 og ' . $limits['count'] . ' filer ad gangen.'); }

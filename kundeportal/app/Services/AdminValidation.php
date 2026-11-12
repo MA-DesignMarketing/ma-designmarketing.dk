@@ -12,6 +12,7 @@ final class AdminValidation
     {
         return [
             'name' => trim($request->input('name')),
+            'contact_name'=>trim($request->input('contact_name')), 'contact_phone'=>trim($request->input('contact_phone')), 'internal_note'=>$request->input('internal_note'),
             'cvr' => str_replace(' ', '', trim($request->input('cvr'))),
             'contact_email' => strtolower(trim($request->input('contact_email'))),
             'active' => (int) ($request->input('active') === '1'),
@@ -32,6 +33,9 @@ final class AdminValidation
         if (!self::email($data['contact_email'])) {
             $errors['contact_email'] = 'Skriv en gyldig kontakt-e-mail.';
         }
+        if(!self::name($data['contact_name']??'')){$errors['contact_name']='Skriv kontaktpersonens navn på højst 180 tegn.';}
+        if(preg_match('//u',$data['contact_phone']??'')!==1||preg_match_all('/./us',$data['contact_phone']??'')>50){$errors['contact_phone']='Telefonnummeret må højst være 50 tegn.';}
+        if(preg_match('//u',$data['internal_note']??'')!==1||strlen($data['internal_note']??'')>65535){$errors['internal_note']='Den interne kommentar er for lang eller ugyldig.';}
         $hours = $data['auto_approve_hours'];
         if ($hours !== '' && (!ctype_digit($hours) || strlen($hours) > 5 || (int) $hours < 1 || (int) $hours > 65535)) {
             $errors['auto_approve_hours'] = 'Skriv et helt antal timer mellem 1 og 65.535, eller lad feltet stå tomt for at slå reglen fra.';
