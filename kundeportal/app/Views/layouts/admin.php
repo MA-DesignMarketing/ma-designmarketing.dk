@@ -11,7 +11,7 @@ $currentPath = (new App\Core\Request())->path(); ?>
       <a href="<?= e(url('/admin')) ?>" <?= $currentPath === '/admin' ? 'aria-current="page"' : '' ?>>Overblik</a>
       <a href="<?= e(url('/admin/kunder')) ?>" <?= str_starts_with($currentPath, '/admin/kunder') ? 'aria-current="page"' : '' ?>>Kunder</a>
       <a href="<?= e(url('/admin/beskeder')) ?>" <?= str_starts_with($currentPath, '/admin/beskeder') ? 'aria-current="page"' : '' ?>>Beskeder</a>
-      <a href="<?= e(url('/konto')) ?>">Din konto</a>
+      <a href="<?= e(url('/konto')) ?>" <?= $currentPath === '/konto' ? 'aria-current="page"' : '' ?>>Din konto</a>
       <form action="<?= e(url('/logout')) ?>" method="post"><?= csrf_field() ?><button class="nav-logout" type="submit">Log ud</button></form>
     </nav>
     <p class="sidebar-note">Din digitale partner</p>

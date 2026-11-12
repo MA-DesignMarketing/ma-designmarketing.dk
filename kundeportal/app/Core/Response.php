@@ -22,7 +22,7 @@ final class Response
             419 => 'Formularen er udløbet. Gå tilbage, genindlæs siden, og prøv igen.',
             429 => 'Der har været for mange forsøg. Vent 15 minutter, og prøv igen.',
         ];
-        View::render('error', ['message' => $messages[$status] ?? 'Der opstod en fejl.', 'title' => 'Vi kunne ikke vise siden'], 'auth');
+        View::render('error', ['status' => $status, 'message' => $messages[$status] ?? 'Der opstod en fejl.', 'title' => 'Vi kunne ikke vise siden'], 'auth');
         exit;
     }
 }

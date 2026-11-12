@@ -4,9 +4,11 @@ Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetek
 
 ## Status og fasegrænse
 
-**Fase 1–7 er godkendt. Fase 8 er implementeret og klar til din test:** Kontakt mig med én beskedtråd pr. virksomhed, én valgfri vedhæftning pr. besked, læsestatus, mailnotifikationer og samlet admin-indbakke. Kunden og admin kan sende beskeder. Contentbanken administreres fortsat kun af admin; kundens filupload er kun en beskedvedhæftning.
+**Fase 1–8 er godkendt. Fase 9 er implementeret og klar til din afsluttende gennemgang.** Portalen er gennemgået for adgangskontrol, kundeadskillelse, fejlhåndtering, tomme tilstande, mobilvisning og tastaturnavigation. Admin-dashboardet viser nu også aktive målere ved advarselsgrænsen. Besked-, brand-, analyse-, content- og aftalefunktionerne er bevaret.
 
-**Opgradering fra fase 7:** tag databasebackup, og importér kun `database/migrations/008_messages.sql` via phpMyAdmin i den eksisterende portal-database. Den tilføjer formularnøgle, mailkø og mulighed for beskedfiler uden contentmappe. Eksisterende beskeder og contentfiler bevares. Migrationen kan køres igen. Kommer du fra tidligere faser, anvendes migration 003–007 først i rækkefølge. Importér aldrig hele schema/seed over eksisterende data. Din config.php er bevaret. Nye installationer bruger det samlede schema.sql.
+**Opgradering fra fase 8:** upload den opdaterede kode. **Fase 9 kræver ingen ny database-migration eller ændring af config.php.** Tidligere installationer skal have migration 003–008 importeret i rækkefølge efter backup. Nye installationer bruger schema.sql og eventuelt seed.sql i en separat testdatabase. Importér aldrig schema/seed over eksisterende kundedata.
+
+Der er testet 160 sidevisninger i lokal Chrome ved 320, 390, 768 og 1440 pixels samt 11 interaktioner med tastatur/menu/formularer. Alle fasernes automatiske tests er gentaget på separate testdatabaser. Se `docs/fase-9-test.md`, `docs/sikkerhedsgennemgang.md` og screenshots i `docs/screenshots/`. Intet er uploadet til one.com, og der er ikke sendt rigtige mails. HTTPS, Apache-regler og faktisk maillevering skal kontrolleres i det miljø, du tager i brug.
 
 **Brug beskeder:** kunden åbner **Kontakt mig**. Admin åbner **Beskeder** i venstremenuen eller **Kundens beskeder** hos den enkelte kunde. Skriv en besked, og vælg eventuelt én fil. Beskedtekst er obligatorisk. Tilladte filtyper og uploadgrænse vises ved feltet. Beskedfiler gemmes privat og kan kun hentes af admin og den relevante kunde via `/fil/{id}`. De vises ikke i contentbanken eller i vælgerne til brand og opslag.
 
@@ -22,7 +24,7 @@ Under **Brandmaterialer** markeres hver enkelt af kundens filer med Ja/Nej. Uplo
 
 Vælg derefter fanen **Analyse**, vælg måned, og åbn **Opret eller redigér**. Indtast månedens samlede tal og dine tre vurderinger. Vælg eventuelt op til tre forskellige udgivne opslag fra samme måned og virksomhed. Gem som **Kladde** eller **Publiceret**. En eksisterende analyse kan afpubliceres ved at gemme den som kladde. Billeder kræver fortsat en delt mappe og en delt/afsluttet tilknyttet shootplan. Der sendes ingen ny mailtype ved publicering af analyser.
 
-Fase 9 afventer særskilt godkendelse. Se `docs/kravspecifikation-kundeportal.md` og `docs/fase-8-test.md`.
+Alle ni faser er implementeret lokalt. Se `docs/kravspecifikation-kundeportal.md` og den aktuelle afleveringsrapport `docs/fase-9-test.md`.
 
 ## Lokal opsætning med MAMP og PhpStorm
 
@@ -71,7 +73,7 @@ Upload en separat kopi til **test.ma-designmarketing.dk** med **egen database, c
 
 - PDO native prepared statements (`ATTR_EMULATE_PREPARES=false`). Dynamiske tabelnavne begrænses til en intern allowlist; ingen brugerdata anvendes som SQL-syntaks.
 - Kunde-id hentes fra den validerede session/bruger, aldrig fra en formular. `CompanyResource::findOwned()` henter ressourcen og filtrerer ejerskab i samme forespørgsel. Moduler afvises server-side, også ved direkte URL. Admin har kun kundekontekst under “Se som kunde”. Adminidentiteten bevares, mens ejerskabsmetoden bruger den valgte virksomhed. Preview har en global skriveblokering, også på auth-ruter.
-- Sammensatte fremmednøgler fastholder samme virksomhed for pillars, filer, mapper, opslag og top-opslag. Polymorfe kommentarer skal valideres i kommende kommentarservices. Ingen kommentarer kan skrives i fase 1.
+- Sammensatte fremmednøgler fastholder samme virksomhed for pillars, filer, mapper, opslag og top-opslag. Kommentarservices validerer emne, virksomhed og den relevante status, før kommentarer gemmes. Kunder kan kommentere egne opslag og delte shootplaner.
 - Sessions-id skiftes ved login og logout. Cookie: HttpOnly, SameSite=Lax, Secure undtagen eksplicit lokal HTTP. Inaktivitetstimeout: 8 timer. Brugerens aktiv-status, rolle, virksomhedsstatus og sessionsversion genkontrolleres på hver request. Adgangskodeskift ugyldiggør tidligere sessioner og nulstillingslinks.
 - Login: højst fem fejlforsøg pr. e-mail **eller** IP på 15 minutter, også på tværs af e-mails/IP'er. Databaselåse gør kontrollen robust ved samtidige forsøg. Succes nulstiller ikke tælleren. Kun REMOTE_ADDR bruges; en falsk videresendelsesheader kan ikke omgå grænsen.
 - Nulstilling: 256-bit token, kun SHA-256-hash i DB, én time, engangsbrug med transaktion/lås. Ens svar ved ukendt/inaktiv konto. Begrænset antal forespørgsler pr. e-mail/IP samt højst én mail pr. konto pr. kvarter.
@@ -104,7 +106,7 @@ Gennemfør også denne browsertest med MAMP/Apache:
 7. Åbn desktop og mobil (fx 390 px), brug Tab og Enter til alle formularer og menuen. Fokus skal være synligt; formularer virker uden JavaScript. Fejltekst må ikke afsløre SQL eller adgangskoder med `debug=false`.
 8. Udfør de direkte filadgangstests ovenfor på både korrekt document root og fallback-opsætning. Disse Apache-regler testes ikke af PHPs indbyggede udviklingsserver.
 
-Historiske resultater står i `docs/fase-1-test.md`; den aktuelle levering er dokumenteret i `docs/fase-3-test.md`. Integration og maillevering kræver et faktisk database-/mailmiljø; de er ikke dækket af et syntakstjek.
+Historiske resultater står i `docs/fase-1-test.md`; den aktuelle levering er dokumenteret i `docs/fase-9-test.md`. Integration og maillevering kræver et faktisk database-/mailmiljø; de er ikke dækket af et syntakstjek.
 
 ### Valgfri automatisk HTTP-test
 
@@ -357,7 +359,7 @@ python3 kundeportal/tests/phase6_http_check.py --base-url http://localhost:18888
 
 CLI-testen kræver et databasenavn med `test`, opretter kun fiktive testopslag/analyser og rydder dem igen. HTTP-testen kræver en frisk seed-database, skifter testkontiernes adgangskoder, ændrer moduler/analyser og bruger lokal mailopsamling. Brug testserveropsætningen beskrevet ovenfor, med OPcache slået fra. Den må ikke bruge rigtig mailafsendelse.
 
-Test manuelt som admin: tilføj Analyse til en SMM-kunde, opret en månedsanalyse med tal og topopslag, gem som kladde, kontrollér med “Se som kunde”, publicér og kontrollér igen. Log ind som grafisk design-kunden og kontrollér, at Analyse ikke er tilgængelig. Prøv også et forældet åbent redigeringsvindue: gemning skal afvises, indtil siden genindlæses. Kontrollér layout, fokus og grafer på desktop og mobil.
+Test manuelt som admin: tilføj Analyse til en SMM-kunde, opret en månedsanalyse med tal og topopslag, gem som kladde, kontrollér med “Se som kunde”, publicér og kontrollér igen. Log ind som grafisk design-kunden og kontrollér, at Analyse ikke er tilgængelig. Prøv også et forældet åbent redigeringsvindue: gemning skal afvises, indtil siden genindlæses. Kontrollér også layout, fokus og grafer på dine egne enheder; den fælles Chrome-kontrol er gennemført i fase 9.
 
 Udvikling sammenlignes kun med den præcist foregående kalendermåneds publicerede analyse. Ved en tidligere værdi på 0 vises den absolutte ændring, mens procenten ikke kan beregnes; 0 til 0 vises som 0 %. Ved rækkevidde 0 vises ingen engagement-rate. Graferne viser 12 kalendermåneder frem til den valgte måned med separate skalaer for følgere/rækkevidde og huller ved manglende analyser. Tabellen under graferne gør tallene tilgængelige uden at aflæse SVG.
 
@@ -379,7 +381,7 @@ Manuel kontrol:
 3. Markér en fil som brandmateriale, og prøv hentning med kun Brand-modulet aktivt. Gør mappen privat: filnavn og download skal forsvinde hos kunden.
 4. Prøv at slette en pillar med tilknyttede opslag. Fjern/flyt tilknytningerne før sletning. Kontrollér også, at redigering af navn og farve vises i contentplanen.
 5. Åbn to redigeringsvinduer. Gem i det første og derefter det andet: den gamle version skal afvises med besked om at genindlæse.
-6. Kontrollér mobil/desktop, tastaturnavigation, fokus, labels, lange tekster og tomme tilstande. Denne visuelle kontrol afventer din gennemgang.
+6. Kontrollér mobil/desktop, tastaturnavigation, fokus, labels, lange tekster og tomme tilstande. Den fælles Chrome-kontrol er gennemført i fase 9; gentag også på dine egne enheder.
 
 ## Test af fase 8
 
@@ -400,4 +402,43 @@ Manuel kontrol:
 4. Åbn “Se som kunde”: læsning skal ikke fjerne kundens ulæste markering, og der må ikke være en sendefunktion.
 5. Slå Kontakt mig fra hos kunden: kunden skal miste adgang til både tråd og beskedfiler. Admin bevarer historikken og får en forklaring om at aktivere modulet for at sende.
 6. Test faktisk maillevering med kontrollerede adresser på testmiljøet. En accepteret PHP `mail()` garanterer ikke levering. Kontrollér afsender, dansk emne og korrekte rollebestemte links.
-7. Gennemgå desktop/mobil, tastaturnavigation, filfelt, lange beskeder og ældre sider. Denne visuelle kontrol afventer din gennemgang.
+7. Gennemgå desktop/mobil, tastaturnavigation, filfelt, lange beskeder og ældre sider. Den fælles Chrome-kontrol er gennemført i fase 9; gentag også på dine egne enheder.
+
+## Afsluttende test og ibrugtagning
+
+Fase 9 ændrer kun kode, skabeloner, styles og dokumentation. Ved serverfejl vises en designet dansk fejlside med reference, også når databasen ikke kan kontaktes. Delvist renderet HTML fjernes, og tekniske detaljer vises kun med `debug=true`. Fejlsiden kræver ikke en databaseforbindelse. Loggen ligger stadig privat i `storage/logs/php.log`.
+
+```sh
+find kundeportal -type f -name '*.php' -exec php -l {} \;
+php kundeportal/tests/security.php
+php kundeportal/tests/phase9.php
+node --check kundeportal/public/assets/js/app.js
+node kundeportal/tests/phase4_grid.js
+node kundeportal/tests/phase5_upload_ui.js
+```
+
+Databasetests må kun køres mod en isoleret testdatabase. Til nye HTTP-fejltests startes den separate testkopis PHP-server med `tests/error_fixture_router.php` i stedet for `tests/server.php`. Den har kun kunstige fejlruter på PHPs lokale udviklingsserver og må aldrig bruges på produktion:
+
+```sh
+python3 kundeportal/tests/phase9_http_check.py --base-url http://localhost:18888 --confirm-isolated-test
+```
+
+Browserkontrollen bruger installeret Chrome og Node.js uden npm-afhængigheder. Opret en separat portal-kopi under `/private/tmp/ma-portal-phase9-check/site` med frisk seed-database, egen config, storage, sessioner og lokal mailopsamling som beskrevet ovenfor. PHP-serveren skal have `post_max_size=64K` til fejltesten og bruge `error_fixture_router.php`. Start Chrome med egen profil og lokal debug-port:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-first-run --no-default-browser-check --disable-background-networking --disable-sync --disable-extensions --remote-debugging-port=18892 --user-data-dir=/private/tmp/ma-portal-phase9-check/chrome about:blank
+python3 kundeportal/tests/phase9_browser_setup.py --base-url http://localhost:18888 --mail-file /private/tmp/ma-portal-phase9-check/mail.eml --site-root /private/tmp/ma-portal-phase9-check/site --confirm-isolated-test
+node kundeportal/tests/phase9_browser.mjs /private/tmp/ma-portal-phase9-check
+```
+
+Browseropsætningen opretter en fiktiv tom kunde, ændrer seed-koder og gemmer kun testcookies. Brug `--php` med MAMPs PHP-sti ved behov. Chrome og PHP-serveren skal køre i hver sit terminalvindue. Resultater og screenshots gemmes i testmappen. Hold debug-porten lokal, og luk testbrowser/server igen efter testen. Dette er kun et lokalt testværktøj, ikke et build-trin eller en hostingafhængighed.
+
+Før du åbner portalen for kunder:
+
+1. Upload hele den relevante portal-kode via SFTP efter database-/filbackup. Opret separate configs/databaser til test og produktion. Peg `kundeportal.ma-designmarketing.dk` på `public/`, aktivér HTTPS og viderestilling fra HTTP til HTTPS.
+2. Kontrollér `base_url`, database, `session_secure=true`, entydigt `session_name`, `debug=false`, `mail_from` og `admin_email`. Bevar din rigtige config ved upload. Brug ikke test-seed, testfiler eller kendte testkoder i produktion.
+3. Test login, kundeadskillelse, modulvalg, preview og direkte filadgang. Gentag beskyttelsestjek af config/storage/app/database/bin/docs/tests under både rigtig document root og eventuel fallback. Disse Apache-regler dækkes ikke af PHPs lokale server.
+4. Kontrollér faktisk maillevering og afsender med kontrollerede adresser. Gennemfør godkendelse, forbrugsadvarsel, velkomst/nulstilling og en besked begge veje.
+5. Prøv upload og download med webhotellets faktiske `upload_max_filesize`, `post_max_size` og config-grænse. Test en fil over grænsen og en privat fil hos en anden kunde.
+6. Gennemgå portalen på dine egne telefoner og i Safari, og kontrollér gerne med VoiceOver. Chrome-kontrollen erstatter ikke disse miljøer.
+7. Hent og gennemgå den private fejllog via SFTP. Arkivér logs efter behov, og tag regelmæssig backup af både database og private uploads. Opbevar backups uden for offentlig document root.

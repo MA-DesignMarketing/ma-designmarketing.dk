@@ -106,3 +106,8 @@ Brand redigeres kun fra admin og vises hos kunden, når Brand-modulet er aktivt.
 ### Levering · fase 8
 
 Kontakt mig er nu en beskedtråd pr. virksomhed med admin-indbakke og én valgfri vedhæftning pr. besked. Kunden kan sende beskeder og vedhæftninger her; contentbanken administreres fortsat af admin. Beskedvedhæftninger gemmes uden contentmappe og udleveres kun til den relevante kunde med Kontakt-modulet eller admin. Mailnotifikationer gemmes i en separat kø, forsøges igen efter fejl og indeholder kun et link til portalen. Læsestatus ændres kun for viste indgående beskeder og aldrig under preview. Migration 008 bevarer eksisterende beskeder og filer. Se `fase-8-test.md`.
+
+
+### Levering · fase 9
+
+Afsluttende kode-/sikkerhedsgennemgang, mobiltilpasninger, tomme tilstande, tastaturnavigation, aktive menupunkter og dansk fejlhåndtering er gennemført. Admin-dashboardets manglende oversigt over målere ved advarselsgrænsen er tilføjet med MeterService. Fase 9 kræver ingen migration. Alle ni faser er implementeret lokalt; drift hos one.com og faktisk maillevering afventer opsætning/test dér. Se `fase-9-test.md` og `sikkerhedsgennemgang.md`.

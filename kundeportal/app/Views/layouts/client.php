@@ -11,10 +11,10 @@ $currentPath = (new App\Core\Request())->path(); ?>
       <a href="<?= e(url('/')) ?>" <?= $currentPath === '/' ? 'aria-current="page"' : '' ?>>Overblik</a>
       <?php foreach (App\Models\CompanyModule::LABELS as $key => [$label, $path]): ?>
         <?php if (in_array($key, $modules, true)): ?>
-        <a href="<?= e(url($path)) ?>" <?= $currentPath === $path ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <a href="<?= e(url($path)) ?>" <?= ($currentPath === $path || str_starts_with($currentPath, $path . '/')) ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
         <?php endif; ?>
       <?php endforeach; ?>
-      <a href="<?= e(url('/konto')) ?>">Din konto</a>
+      <a href="<?= e(url('/konto')) ?>" <?= $currentPath === '/konto' ? 'aria-current="page"' : '' ?>>Din konto</a>
       <?php if (!App\Core\Auth::isPreviewing()): ?><form action="<?= e(url('/logout')) ?>" method="post"><?= csrf_field() ?><button class="nav-logout" type="submit">Log ud</button></form><?php endif; ?>
     </nav>
     <p class="sidebar-note">Din digitale partner</p>

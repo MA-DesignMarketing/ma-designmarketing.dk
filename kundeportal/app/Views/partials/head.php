@@ -17,4 +17,4 @@ declare(strict_types=1);
 <body>
 <a href="#main" class="skip-link">Gå til indhold</a>
 
-<?php require APP_ROOT . '/app/Views/partials/preview-banner.php'; ?>
+<?php if (!($hidePreviewBanner ?? false)) { require APP_ROOT . '/app/Views/partials/preview-banner.php'; } ?>

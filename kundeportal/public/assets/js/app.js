@@ -8,13 +8,15 @@ if (menuButton && menu) {
     menuButton.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('is-open', open);
   });
-  menu.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
+  const closeOnEscape = (event) => {
+    if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
       menuButton.setAttribute('aria-expanded', 'false');
       menu.classList.remove('is-open');
       menuButton.focus();
     }
-  });
+  };
+  menu.addEventListener('keydown', closeOnEscape);
+  menuButton.addEventListener('keydown', closeOnEscape);
 }
 
 // Grid kan sorteres med mus, pileknapper eller placeringstal uden JavaScript.
@@ -70,3 +72,6 @@ for (const form of document.querySelectorAll('[data-upload-form]')) {
     message.textContent = error || (files.length ? files.length + (files.length === 1 ? ' fil valgt.' : ' filer valgt.') : '');
   });
 }
+
+// Gør valideringsfejl lette at finde med tastatur og skærmlæser.
+document.querySelector('[data-form-errors]')?.focus();

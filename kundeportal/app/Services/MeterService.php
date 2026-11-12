@@ -110,6 +110,18 @@ final class MeterService
         return $completed;
     }
 
+    public function warningDashboard(): array
+    {
+        $warnings = [];
+        foreach ((new \App\Models\Company())->all() as $company) {
+            if (!$company['active'] || !in_array('agreement', (new \App\Models\CompanyModule())->enabled((int)$company['id']), true)) { continue; }
+            foreach ($this->forCompany((int)$company['id']) as $summary) {
+                if ($summary['warning']) { $warnings[] = $summary + ['company_name' => $company['name'], 'company_id' => (int)$company['id']]; }
+            }
+        }
+        return $warnings;
+    }
+
     public function checkAll(): int
     {
         if (Auth::isPreviewing()) {
