@@ -7,6 +7,7 @@ CREATE TABLE companies (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  contact_name VARCHAR(180) NOT NULL DEFAULT '', contact_phone VARCHAR(50) NOT NULL DEFAULT '',
  internal_note TEXT NULL, contract_stored_name VARCHAR(80) NULL, contract_original_name VARCHAR(255) NULL, contract_size BIGINT UNSIGNED NULL,
+ color CHAR(7) NOT NULL DEFAULT '#A65D3B',
  name VARCHAR(180) NOT NULL, cvr VARCHAR(20) NULL, contact_email VARCHAR(254) NOT NULL,
  approval_enabled BOOLEAN NOT NULL DEFAULT 0,
  auto_approve_hours SMALLINT UNSIGNED NULL DEFAULT 48,

@@ -94,11 +94,11 @@ client.seed_login('kunde1@example.test','KundeEnFaseFire!2026','/')
 other.seed_login('kunde2@example.test','KundeToFaseFire!2026','/')
 status,h,body=client.request('/contentplan')
 check(status==200 and 'Din contentplan' in body and '48 timer' in body,'Grid og tydelig automatisk regel')
-check('/contentplan/opslag/2"' not in body and '/contentplan/opslag/11"' not in body,'Stories er ikke i grid')
+check(not {'2','11'}.intersection(re.findall(r'id="grid-post-([0-9]+)"',body)),'Stories er ikke i grid')
 check('Pillar-fordeling' in body and 'stories' in body,'Pillar-fordeling vises')
 status,h,body=client.request('/contentplan?visning=kalender')
 check(status==200 and '<th scope="col">Mandag</th>' in body and '/contentplan/opslag/2"' in body,'Kalender mandag først med stories')
-check(client.request('/contentplan?maaned=2099-01')[0]==200 and 'ingen opslag i griddet' in client.request('/contentplan?maaned=2099-01')[2],'Tom måned har dansk tekst')
+check(client.request('/contentplan?maaned=2099-01')[0]==200 and 'ingen opslag i denne måned endnu' in client.request('/contentplan?maaned=2099-01')[2],'Tom måned har dansk tekst')
 check(client.request('/contentplan?maaned=ugyldig')[0]==303,'Ugyldig måned håndteres')
 check(other.request('/contentplan')[0]==404,'Deaktiveret modul afvises')
 check(other.request('/contentplan/opslag/3')[0]==404,'Anden kundes opslag afvises')
@@ -174,19 +174,13 @@ body=admin.request(post_path)[2]
 admin.post(post_path,post_data(version(body),grid_file_id='4'),post_path)
 check('Vælg et grid-billede fra kundens billedfiler' in admin.request(post_path)[2],'Fremmed grid-fil afvises')
 check(admin.request('/admin/kunder/2/contentplan/'+post_id)[0]==404,'Opslags-id hos forkert kunde afvises')
-# Manuel rækkefølge og ændringsbeskyttelse.
+# Griddet går på tværs af måneder uden manuel rækkefølge.
 body=admin.request(path+'?maaned='+month)[2]
-ids=re.findall(r'name="post_ids\[\]" value="([0-9]+)"',body)
-check(len(ids)>1 and post_id in ids,'Admin-grid har sortérbare opslag')
-reversed_ids=list(reversed(ids));data={'month':month,'post_ids[]':reversed_ids}
-for i,pid in enumerate(reversed_ids):data['order_'+pid]=str(i+1)
-admin.post(path+'/raekkefoelge',data,path+'?maaned='+month)
-body=client.request('/contentplan?maaned='+month)[2]
-shown=re.findall(r'data-post-id="([0-9]+)"',body)
-check(shown==reversed_ids,'Gemte placeringer styrer kundens grid')
-bad=dict(data);bad['post_ids[]']=reversed_ids[:-1]
-admin.post(path+'/raekkefoelge',bad,path+'?maaned='+month)
-check('ufuldstændig' in admin.request(path+'?maaned='+month)[2],'Ufuldstændig sortering afvises')
+ids=re.findall(r'id="grid-post-([0-9]+)"',body)
+check(len(ids)>1 and post_id in ids,'Admin-grid indeholder opslag på tværs af måneder')
+shown=re.findall(r'id="grid-post-([0-9]+)"',client.request('/contentplan?maaned='+month)[2])
+check(shown==ids,'Admin og kunde har samme datobaserede gridrækkefølge')
+check('name="post_ids[]"' not in body and 'draggable=' not in body,'Manuel sortering er fjernet')
 # Slå meget lang auto-frist til uden en GET imellem, og gå direkte i preview.
 t=admin.token('/admin/kunder/1')
 company={'_token':t,'name':'Studio Glød · testkunde','cvr':'00000001','contact_email':'kunde1@example.test','active':'1','approval_enabled':'1','auto_approve_hours':'65535'}

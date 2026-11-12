@@ -11,6 +11,7 @@ final class AdminValidation
     public static function companyInput(Request $request): array
     {
         return [
+            'color' => CompanyColor::normalize($request->input('color')) ?? trim($request->input('color')),
             'name' => trim($request->input('name')),
             'contact_name'=>trim($request->input('contact_name')), 'contact_phone'=>trim($request->input('contact_phone')), 'internal_note'=>$request->input('internal_note'),
             'cvr' => str_replace(' ', '', trim($request->input('cvr'))),
@@ -24,6 +25,7 @@ final class AdminValidation
     public static function company(array $data): array
     {
         $errors = [];
+        if (CompanyColor::normalize($data['color'] ?? '') === null) { $errors['color'] = 'Skriv en gyldig HEX-kode, fx #A65D3B eller #ABC.'; }
         if (!self::name($data['name'])) {
             $errors['name'] = 'Skriv et virksomhedsnavn på højst 180 tegn.';
         }

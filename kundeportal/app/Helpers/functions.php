@@ -77,3 +77,11 @@ function linked_text(string $text): string
         return '<a href="'.e($raw).'" target="_blank" rel="noopener noreferrer nofollow">'.$url.'</a>'.$suffix;
     }, $escaped) ?? $escaped;
 }
+
+function grid_date(?string $utc): string
+{
+    if(!$utc){return '';}
+    $day=(new DateTimeImmutable($utc,new DateTimeZone('UTC')))->setTimezone(new DateTimeZone((string)App\Core\Config::get('timezone','Europe/Copenhagen')));
+    $months=[1=>'jan',2=>'feb',3=>'mar',4=>'apr',5=>'maj',6=>'jun',7=>'jul',8=>'aug',9=>'sep',10=>'okt',11=>'nov',12=>'dec'];
+    return $day->format('j').'. '.$months[(int)$day->format('n')];
+}

@@ -17,8 +17,8 @@ abstract class AdminController
         return $company;
     }
 
-    protected function render(string $template, array $data): void
+    protected function render(string $template, array $data, string $layout = 'admin'): void
     {
-        View::render('admin/' . $template, $data + ['user' => Auth::user()], 'admin');
+        View::render('admin/' . $template, $data + ['user' => Auth::user()], $layout);
     }
 }

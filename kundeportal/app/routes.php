@@ -67,10 +67,10 @@ $router->add('HEAD','/fil/{id}',[new FileController(),'show'],[RequireAuth::clas
 $router->add('GET','/admin/kunder/{id}/contentplan',[$posts,'index'],$admin);
 $router->add('GET','/admin/kunder/{id}/contentplan/ny',[$posts,'create'],$admin);
 $router->add('POST','/admin/kunder/{id}/contentplan',[$posts,'store'],$admin);
-$router->add('POST','/admin/kunder/{id}/contentplan/raekkefoelge',[$posts,'reorder'],$admin);
 $router->add('GET','/admin/kunder/{id}/contentplan/{postId}',[$posts,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/contentplan/{postId}',[$posts,'update'],$admin);
 $router->add('POST','/admin/kunder/{id}/contentplan/{postId}/kommentar',[$posts,'comment'],$admin);
+$router->add('GET','/admin/contentplan/ny',[$posts,'choose'],$admin);
 $content = new ContentController();
 $adminContent = new App\Controllers\Admin\ContentController();
 $shoots = new ShootPlansController();

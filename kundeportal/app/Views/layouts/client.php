@@ -26,4 +26,5 @@ $currentPath = (new App\Core\Request())->path(); ?>
     <?= $content ?>
   </main>
 </div>
+<?php if($postOverlay??false){require APP_ROOT.'/app/Views/partials/post-dialog.php';} ?>
 </body></html>

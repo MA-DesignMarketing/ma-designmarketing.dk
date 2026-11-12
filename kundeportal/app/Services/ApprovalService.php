@@ -45,6 +45,7 @@ final class ApprovalService
             foreach(['grid','content'] as $field){$errors=$uploads[$field]['error']??[];if(is_array($errors)){foreach($errors as $error){if($error!==UPLOAD_ERR_NO_FILE){$received++;}}}}
             $limit=UploadService::limits()['count'];
             if($received>$limit||($received>=$limit&&($uploads['grid_count']??'')===''&&($uploads['content_count']??'')==='')){throw new \DomainException('Vælg færre filer ad gangen, så hele uploaden kommer med.');}
+            if($data['type']==='story'){$data['grid_file_id']='';$uploads['grid']=[];$uploads['grid_count']='0';}
             $uploadService=new UploadService();
             $gridUploads=$uploadService->postFiles($companyId,$uploads['grid']??[],$paths,true,$uploads['grid_count']??'');
             $contentUploads=$uploadService->postFiles($companyId,$uploads['content']??[],$paths,false,$uploads['content_count']??'');
@@ -227,40 +228,6 @@ final class ApprovalService
         }
         $this->flush($companyId);
         return $count;
-    }
-
-    public function reorder(int $companyId, array $period, array $ids): void
-    {
-        if ((Auth::user()['role']??'') !== 'admin' || Auth::isPreviewing()) {
-            throw new \DomainException('Du kan ikke ændre rækkefølgen her.');
-        }
-        $db = Database::connection();
-        $db->beginTransaction();
-        try {
-            (new Company())->find($companyId, true);
-            $current = array_map(static fn(array $p):int => (int)$p['id'], (new Post())->inMonth($companyId, $period, true, true));
-            $expected = $current;
-            sort($expected);
-            $given = [];
-            foreach ($ids as $id) {
-                if (!is_string($id) || !ctype_digit($id) || strlen($id)>18) {
-                    throw new \DomainException('Rækkefølgen er ugyldig. Genindlæs siden.');
-                }
-                $given[] = (int)$id;
-            }
-            $sorted = $given;
-            sort($sorted);
-            if ($sorted !== $expected) {
-                throw new \DomainException('Opslagene er ændret, eller listen er ufuldstændig. Genindlæs siden.');
-            }
-            (new Post())->reorder($companyId, $given);
-            $db->commit();
-        } catch (\Throwable $e) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
-            throw $e;
-        }
     }
 
     public function flush(?int $companyId = null): void

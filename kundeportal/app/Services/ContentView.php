@@ -26,7 +26,7 @@ final class ContentView
             $key = substr(ContentPeriod::localInput($post['publish_at']), 0, 10);
             $days[$key][] = $post;
         }
-        return ['period' => $period, 'posts' => $posts, 'gridPosts' => (new Post())->inMonth($companyId, $period, true), 'undated' => (new Post())->undated($companyId), 'awaiting' => (new Post())->awaiting($companyId), 'files' => $files, 'pillars' => $pillars, 'days' => $days, 'distribution' => (new Pillar())->distribution($companyId, $period)];
+        return ['period' => $period, 'posts' => $posts, 'gridPosts' => (new Post())->profileGrid($companyId), 'undated' => (new Post())->undated($companyId), 'awaiting' => (new Post())->awaiting($companyId), 'files' => $files, 'pillars' => $pillars, 'days' => $days, 'distribution' => (new Pillar())->distribution($companyId, $period)];
     }
 
     public static function detail(array $post): array

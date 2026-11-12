@@ -6,7 +6,7 @@ namespace App\Controllers\Client;
 use App\Core\{Auth, FormState, Request, Response, Session, View};
 use App\Middleware\RequireModule;
 use App\Models\{CompanyModule, CompanyResource};
-use App\Services\{ApprovalService, ContentPeriod, ContentView};
+use App\Services\{ApprovalService, ContentPeriod, ContentView, PostOverlay};
 
 final class ContentPlanController
 {
@@ -29,7 +29,7 @@ final class ContentPlanController
         if (!in_array($mode, ['grid', 'kalender'], true)) {
             $mode = 'grid';
         }
-        View::render('client/content-plan', $data + ContentView::plan(Auth::companyId(), $period) + ['mode' => $mode, 'approvalFilter' => $request->query('filter') === 'godkendelse'], 'client');
+        View::render('client/content-plan', $data + ContentView::plan(Auth::companyId(), $period) + ['postOverlay'=>true,'mode' => $mode, 'approvalFilter' => $request->query('filter') === 'godkendelse'], 'client');
     }
 
     public function show(Request $request, string $id): void
@@ -37,7 +37,7 @@ final class ContentPlanController
         $data = $this->data($request);
         $post = $this->post($id);
         $state = FormState::pull('post-comment:' . $post['id'], ['body' => '']);
-        View::render('client/post', $data + ContentView::detail($post) + $state, 'client');
+        View::render('client/post', $data + ContentView::detail($post) + $state + ['overlayFrame'=>PostOverlay::active($request),'overlayEvent'=>$request->query('event')], PostOverlay::active($request)?'modal':'client');
     }
 
     public function decision(Request $request, string $id): void
@@ -54,7 +54,7 @@ final class ContentPlanController
         } catch (\DomainException $e) {
             FormState::save('post-comment:' . $post['id'], ['body' => $request->input('body')], ['body' => $e->getMessage()]);
         }
-        Response::redirect('/contentplan/opslag/' . $post['id']);
+        Response::redirect('/contentplan/opslag/' . $post['id'].PostOverlay::suffix($request,'updated'));
     }
 
     public function comment(Request $request, string $id): void
@@ -67,7 +67,7 @@ final class ContentPlanController
         } catch (\DomainException $e) {
             FormState::save('post-comment:' . $post['id'], ['body' => $request->input('body')], ['body' => $e->getMessage()]);
         }
-        Response::redirect('/contentplan/opslag/' . $post['id']);
+        Response::redirect('/contentplan/opslag/' . $post['id'].PostOverlay::suffix($request,'updated'));
     }
 
     private function post(string $id): array

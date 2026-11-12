@@ -13,6 +13,8 @@ declare(strict_types=1);
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(url('/assets/css/app.css')) ?>">
 <script src="<?= e(url('/assets/js/app.js')) ?>" defer></script>
+<script src="<?= e(url('/assets/js/content-plan.js')) ?>" defer></script>
+<script src="<?= e(url('/assets/js/dashboard.js')) ?>" defer></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Gå til indhold</a>

@@ -10,7 +10,13 @@ final class Post
     public function acrossCompanies(array $period,array $companyIds): array
     {
         if(!$companyIds){return [];}
-        $q=Database::connection()->prepare('SELECT p.*,c.name AS company_name FROM posts p JOIN companies c ON c.id=p.company_id WHERE p.publish_at>=? AND p.publish_at<? AND p.company_id IN ('.implode(',',array_fill(0,count($companyIds),'?')).') ORDER BY p.publish_at,p.id');
+        $placeholders = implode(',', array_fill(0, count($companyIds), '?'));
+        $q = Database::connection()->prepare("SELECT p.*,c.name AS company_name,c.color AS company_color,
+            CASE WHEN f.mime LIKE 'image/%' THEN f.id ELSE NULL END AS grid_file_id
+            FROM posts p JOIN companies c ON c.id=p.company_id
+            LEFT JOIN files f ON f.id=p.grid_file_id AND f.company_id=p.company_id
+            WHERE p.publish_at>=? AND p.publish_at<? AND p.company_id IN ($placeholders)
+            ORDER BY p.publish_at,p.id");
         $q->execute(array_merge([$period['utc_start'],$period['utc_end']],$companyIds));return $q->fetchAll();
     }
 
@@ -59,13 +65,19 @@ final class Post
         if ($grid) {
             $sql .= " AND type <> 'story'";
         }
-        $sql .= $grid?' ORDER BY (grid_position IS NULL) DESC, grid_position, publish_at DESC, id DESC':' ORDER BY publish_at, id';
+        $sql .= $grid?' ORDER BY publish_at DESC, id DESC':' ORDER BY publish_at, id';
         if ($lock) {
             $sql .= ' FOR UPDATE';
         }
         $q = Database::connection()->prepare($sql);
         $q->execute(['company_id' => $companyId, 'start' => $period['utc_start'], 'end' => $period['utc_end']]);
         return $q->fetchAll();
+    }
+
+    public function profileGrid(int $companyId): array
+    {
+        $q=Database::connection()->prepare("SELECT * FROM posts WHERE company_id=:company_id AND type<>'story' ORDER BY (publish_at IS NULL),publish_at DESC,id DESC");
+        $q->execute(['company_id'=>$companyId]);return $q->fetchAll();
     }
 
     public function undated(int $companyId): array
@@ -118,11 +130,4 @@ final class Post
         return $q->fetchAll();
     }
 
-    public function reorder(int $companyId, array $ids): void
-    {
-        $q = Database::connection()->prepare('UPDATE posts SET grid_position=:position WHERE id=:id AND company_id=:company_id');
-        foreach ($ids as $position => $id) {
-            $q->execute(['position' => $position, 'id' => $id, 'company_id' => $companyId]);
-        }
-    }
 }

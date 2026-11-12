@@ -99,3 +99,7 @@ INSERT INTO monthly_reports (id, company_id, month, followers, reach, impression
 INSERT INTO report_top_posts (report_id, post_id, company_id, rank) VALUES
 (2,6,1,1),(2,7,1,2),(2,8,1,3);
 COMMIT;
+
+-- Kalenderfarver til de to fiktive testkunder.
+UPDATE companies SET color = '#A65D3B' WHERE id = 1;
+UPDATE companies SET color = '#577C68' WHERE id = 2;

@@ -17,6 +17,7 @@ final class CompaniesController extends AdminController
     public function create(Request $request): void
     {
         $state = FormState::pull('company:new', [
+            'color'=>\App\Services\CompanyColor::suggested(count((new Company())->all())),
             'contact_name'=>'','contact_phone'=>'','internal_note'=>'','name' => '', 'cvr' => '', 'contact_email' => '', 'active' => 1,
             'approval_enabled' => 1, 'auto_approve_hours' => '48', 'modules' => ['agreement', 'contact'],
         ]);

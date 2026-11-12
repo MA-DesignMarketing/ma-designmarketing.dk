@@ -16,6 +16,12 @@ final class PostValidation
             $data[$key] = trim($request->input($key));
         }
         $data['publish_at'] = $request->input('publish_at');
+        $data['publish_date']=$request->input('publish_date');$data['publish_time']=$request->input('publish_time');
+        if($data['publish_date']!==''||$data['publish_time']!==''){
+            $data['publish_at']=$data['publish_date'].'T'.$data['publish_time'];
+            if($data['publish_date']===''||$data['publish_time']===''){$errors['publish_at']='Vælg både udgivelsesdato og tidspunkt.';}
+        }
+        if($data['type']==='story'){$data['grid_file_id']='';}
         if ($data['title'] === '' || preg_match_all('/./us', $data['title'])>180 || !preg_match('//u', $data['title'])) {
             $errors['title'] = 'Skriv en titel på højst 180 tegn.';
         }

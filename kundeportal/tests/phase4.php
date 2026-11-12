@@ -57,11 +57,12 @@ try{
  $service->comment($companyId,$id,'<script>gemmes som tekst</script>');
  check(count((new Comment())->forPost($id,$companyId))===2,'Admin kan kommentere');
  $id2=$service->save($companyId,input(['title'=>'Andet opslag']));$period=ContentPeriod::month('2027-05');
- $service->reorder($companyId,$period,[(string)$id2,(string)$id]);
- check((int)(new Post())->inMonth($companyId,$period,true)[0]['id']===$id2,'Gridrækkefølge gemmes');
- rejected(fn()=>$service->reorder($companyId,$period,[(string)$id2,'1']),'Fremmed id eller ufuldstændig rækkefølge afvises');
- $before=(new Post())->findForCompany($id,$companyId)['publish_at'];$service->reorder($companyId,$period,[(string)$id,(string)$id2]);
- check((new Post())->findForCompany($id,$companyId)['publish_at']===$before,'Sortering ændrer ikke udgivelsesdato');
+ check((int)(new Post())->profileGrid($companyId)[0]['id']===$id2,'Ved samme dato kommer nyeste id først');
+ $future=$service->save($companyId,input(['title'=>'Næste måned','publish_at'=>'2027-06-01T12:00']));
+ $story=$service->save($companyId,input(['title'=>'Story','type'=>'story','publish_at'=>'2027-07-01T12:00']));
+ $grid=(new Post())->profileGrid($companyId);$ids=array_map(static fn(array $p):int=>(int)$p['id'],$grid);
+ check($ids[0]===$future&&in_array($id,$ids,true)&&!in_array($story,$ids,true),'Grid går på tværs af måneder efter dato, uden stories');
+ check(count(array_filter($grid,static fn(array $p):bool=>(int)$p['company_id']!==$companyId))===0,'Grid indeholder kun egen virksomhed');
  $auto=$service->save($companyId,input(['title'=>'Automatik','publish_at'=>'2027-05-13T14:00','status'=>'awaiting_approval']));
  $at=new DateTimeImmutable('2027-05-11 12:00:00 UTC');$service->check($companyId,$at);
  check((new Post())->findForCompany($auto,$companyId)['status']==='awaiting_approval','Præcis 48 timer er endnu ikke færre end 48');

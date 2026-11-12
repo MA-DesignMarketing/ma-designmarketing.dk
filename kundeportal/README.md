@@ -4,7 +4,7 @@ Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetek
 
 ## Seneste rettelser · migration 009
 
-De aftalte admin-/kundetilpasninger ligger i `database/migrations/009_portal_revisions.sql`. **Nulstil ikke databasen og genimportér ikke schema/seed over eksisterende data.** Den lokale database er ikke automatisk migreret som del af denne rettelse; kør backup og migration før du tester den opdaterede kode. Migrationen er testet to gange på kopier af det tidligere schema.
+De aftalte admin-/kundetilpasninger ligger i `database/migrations/009_portal_revisions.sql`. **Nulstil ikke databasen og genimportér ikke schema/seed over eksisterende data.** Den lokale database blev opdateret med migration 009 den 12. november 2026 efter backup, da den manglende opdatering gav fejl i kalenderen. På andre installationer skal backup og migration køres før test af den opdaterede kode. Migrationen er testet to gange på kopier af det tidligere schema.
 
 - Overblik har fælleskalender med kunde/status/format og særskilt kundefilter til kalender og godkendelsesliste. Vælg én, flere eller alle kunder. Måned og valg bevares i URL'en.
 - Kundelisten har kontaktperson og telefon. Kontaktoplysningerne, kontrakten og intern kommentar gives kun til admin. Kundesider og preview bruger en eksplicit dataprojektion uden de nye private felter.
@@ -295,11 +295,11 @@ Manuel accepttest:
 
 ### Kunde
 
-`/contentplan` viser samme måneds opslag som **Grid** (3 kolonner, nyeste først som standard, uden stories) og **Kalender** (mandag først, inklusive stories). Du kan vælge måned med pile eller månedsfelt. Grid-billeder for ikke-udgivne opslag er nedtonede; status vises også med tekst. Admins manuelt gemte rækkefølge går forud for standardrækkefølgen. Nye opslag uden manuel placering vises først efter dato blandt de øvrige nye opslag.
+`/contentplan` viser et sticky Instagram-grid på 340 px ved siden af månedskalenderen. Griddet har tre kolonner med billeder i 3:4 og dato-tags; det viser opslag på tværs af måneder, nyeste udgivelsesdato først, uden stories. Ikke-udgivne billeder er let nedtonede. Kalenderen viser den valgte måned med status- og formattags. Under 1024 px vælger du Grid eller Kalender med en lille skifter. Du kan vælge måned med pile eller månedsfelt. Der er ingen manuel sortering.
 
 **Til godkendelse** viser alle ventende opslag på tværs af måneder. Opslag uden dato står særskilt under månedsvisningen, så idéer ikke forsvinder. Pillar-fordelingen viser daterede opslag og stories separat for den valgte måned, inklusive kladder og planlagt indhold.
 
-Klik på et opslag for at se grid-billede, alle filer i valgt rækkefølge, type/pillar/dato, caption, hashtags, status og kommentarer. Kunden kan kommentere alle sine opslag. Billeder og video vises i portalen; øvrige tilladte filer kan downloades. Opslag og kommentarer vises som tekst, aldrig som brugerleveret HTML.
+Klik på et opslag i grid eller kalender for at åbne et overlay med grid-billede, alle filer i valgt rækkefølge, type/pillar/dato, caption, hashtags, status og kommentarer. Luk med kryds, Esc eller klik udenfor; fokus vender tilbage til udgangspunktet. Kunden kan kommentere alle sine opslag. Billeder og video vises i portalen; øvrige tilladte filer kan downloades. Opslag og kommentarer vises som tekst, aldrig som brugerleveret HTML.
 
 Når kundegodkendelse er slået til, har `awaiting_approval` knapperne **Godkend** og **Ønsker ændring**. Ændring kræver en kommentar og gemmer kommentar/status i samme transaktion. Gamle formularer kan ikke godkende indhold, som Emma har ændret siden. Ved godkendelse registreres den faktiske bruger, tidspunkt og version. En gentaget godkendelse ændrer ikke opslaget igen.
 
@@ -314,9 +314,10 @@ Kunde → **Contentplan** → **Opret opslag**:
 - “Til godkendelse” sender en mail til virksomhedens kontaktadresse. Kunden vælger godkendelse/ændring i portalen. Admin får mail ved kundegodkendelse, ændringsønske og automatisk godkendelse. Admin-dashboardet samler ventende opslag og ændringsønsker på tværs af aktive kunder.
 - Ændrer du indhold på et godkendt/planlagt opslag og beholder godkendt/planlagt status, kræves ny kundegodkendelse, når den er slået til. Gamle godkendelsesstempler nulstilles. Admin kan stadig vælge status eksplicit; en admin-godkendelse vises som adminens egen, ikke som kundens. Publicerede opslag håndteres som historik, og et gammelt stempel genbruges ikke på ændret indhold.
 - Status “Udgivet” registrerer udgivelsen i portalen og opdaterer forbrugstællere. Der er ingen integration, som udgiver til sociale medier.
-- Sortér månedens grid med træk-og-slip, pileknapper eller placeringstal (sidstnævnte virker uden JavaScript). Klik **Gem rækkefølge**. Datoer ændres ikke. En ufuldstændig/forældet liste eller fremmede opslag afvises. Stories sorteres via dato og kommer ikke i griddet.
+- Klik i en dagscelle (eller fokusér datoknappen og tryk Enter) for at oprette i overlayet med datoen udfyldt. Vælg tidspunkt selv. Format vælges først; Story skjuler grid-billedet. Hashtags kan tilføjes fra kundens sæt eller skrives frit. Eksisterende opslag fra fælleskalenderen åbnes direkte. Ved oprettelse vælges kunden først, medmindre præcis én kunde er valgt i filtret.
+- Gem lukker overlayet og opdaterer grid og kalender på samme måned. Ugemte adminændringer udløser en advarsel ved lukning. Hover eller fokus på et opslag fremhæver samme opslag i begge visninger.
 
-Gemning og kundebeslutninger bruger versionskontrol og låsning. Åbner du samme opslag i to faner, skal den gamle fane genindlæses før gemning. Rækkefølgeændringer er ikke indholdsændringer og ugyldiggør ikke en godkendelse.
+Gemning og kundebeslutninger bruger versionskontrol og låsning. Åbner du samme opslag i to faner, skal den gamle fane genindlæses før gemning. Griddets rækkefølge følger udgivelsesdatoen automatisk.
 
 ### Mailkø og private filer
 
@@ -330,10 +331,9 @@ Brug kun en **isoleret testdatabase med test i navnet**, de fiktive seed-data og
 
 ```sh
 php kundeportal/tests/phase4.php
-node kundeportal/tests/phase4_grid.js
 ```
 
-Node er kun et valgfrit testværktøj for sorteringens hændelseslogik. Der er ingen Node-/Composer-/build-afhængighed i portalen. JavaScript-testen erstatter ikke manuel browser-/mobiltest.
+Den tidligere træk-og-slip-test er fjernet sammen med manuel sortering. Portalen har ingen Node-/Composer-/build-afhængighed. Browser- og mobilkontrol af det samlede layout er beskrevet i [redesignets testliste](docs/contentplan-redesign-test.md).
 
 HTTP-test kræver en **ny seed-database med det samlede skema** og lokal mail-capture som i vejledningen ovenfor. Den ændrer fiktive konti, opslag og godkendelsesindstillinger. Den må ikke køres mod en normal database:
 
@@ -390,7 +390,6 @@ Brug kun en separat testkopi/config og en isoleret database med test i navnet. I
 ```sh
 php kundeportal/tests/phase5.php
 node kundeportal/tests/phase5_upload_ui.js
-node kundeportal/tests/phase4_grid.js
 ```
 
 Node bruges kun til valgfri hændelseslogik-test, ikke i produktionsportalen. HTTP-testen kræver en **ny** seed-database, en **separat portal-kopi i en tempmappe**, fiktive filer fra database/fixtures, lokal mail-capture og PHP-testserveren fra den tidligere vejledning. Sæt OPcache fra i testserveren, når testconfig skifter database hurtigt. I den isolerede config anvendes max_upload_bytes=2048 og PHP post_max_size=64K, upload_max_filesize=25M/max_file_uploads=20 for at teste grænser uden store filer. De små JPEG/WEBP-testbilleder er indlejret i scriptet; ingen billedbiblioteker behøves.
@@ -475,7 +474,6 @@ find kundeportal -type f -name '*.php' -exec php -l {} \;
 php kundeportal/tests/security.php
 php kundeportal/tests/phase9.php
 node --check kundeportal/public/assets/js/app.js
-node kundeportal/tests/phase4_grid.js
 node kundeportal/tests/phase5_upload_ui.js
 ```
 
@@ -504,3 +502,19 @@ Før du åbner portalen for kunder:
 5. Prøv upload og download med webhotellets faktiske `upload_max_filesize`, `post_max_size` og config-grænse. Test en fil over grænsen og en privat fil hos en anden kunde.
 6. Gennemgå portalen på dine egne telefoner og i Safari, og kontrollér gerne med VoiceOver. Chrome-kontrollen erstatter ikke disse miljøer.
 7. Hent og gennemgå den private fejllog via SFTP. Arkivér logs efter behov, og tag regelmæssig backup af både database og private uploads. Opbevar backups uden for offentlig document root.
+
+
+### Contentplanens redesign (12. november 2026)
+
+Databasen ændres ikke, og der skal hverken migreres eller nulstilles. Den tidligere `posts.grid_position` beholdes som ubrugt historisk kolonne; hverken visning eller gemning bruger den. Upload de ændrede PHP-, CSS- og JavaScript-filer samlet. Genindlæs browseren uden cache efter opdateringen. Se [testresultater og kort testliste](docs/contentplan-redesign-test.md).
+
+### Fælleskalender og kundefarver – migration 010
+
+Admin-overblikkets fælleskalender har sticky one-click kundefilter, måned/uge, kompakte opslag og kundefarver. Kundernes contentplan er uændret. Der findes endnu ingen to-do-liste, så der er ingen højre kolonne.
+
+**Eksisterende databaser skal migreres, ikke nulstilles:** importer `database/migrations/010_company_calendar_color.sql` én gang efter 009. Den lokale database er allerede opdateret med backup først. På one.com/test skal migrationen stadig køres før brug af den nye kode. Se [udrulning, testresultater og testliste](docs/faelleskalender-010-test.md).
+
+
+### Fælleskalenderens filtre og overlay – opfølgende rettelser
+
+Eksisterende opslag åbnes direkte i redigering med én overskrift og fast kundeidentitet. Nye opslag springer kundevalget over ved præcis én valgt kunde. Format- og statusfiltre kombineres med kundefiltret, har dynamiske antal, URL-værdier og sammenklappelige grupper. Godkendelseslisten følger fortsat kun kunder. Der er **ingen nye databaseændringer eller migrationer** i denne rettelse (migration 010 fra kundefarverne er fortsat forudsat). Se [testresultater og kort testliste](docs/faelleskalender-filtre-overlay-test.md).

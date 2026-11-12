@@ -1,6 +1,6 @@
 # Test af de bestilte rettelser · migration 009
 
-Testet lokalt den 12. november 2026 i en separat portal-kopi, egne MariaDB-testdatabaser, mailopsamling og Chrome-profil under `/private/tmp/ma-portal-revisions-check`. Kun fiktive data og fixturefiler. Ingen rigtige mails er sendt, og intet er uploadet til one.com. Den eksisterende lokale database på port 3306 er ikke migreret i dette arbejde.
+Testet lokalt den 12. november 2026 i en separat portal-kopi, egne MariaDB-testdatabaser, mailopsamling og Chrome-profil under `/private/tmp/ma-portal-revisions-check`. Kun fiktive data og fixturefiler. Ingen rigtige mails er sendt, og intet er uploadet til one.com. Ved den oprindelige aflevering var den lokale database på port 3306 endnu ikke migreret. Den er efterfølgende opdateret som beskrevet nedenfor.
 
 ## Resultater
 
@@ -31,3 +31,10 @@ Brug backup- og migrationskommandoerne øverst i README. Ingen nulstilling. Eksi
 Den lokale config er kun tilføjet `message_attachment_max_bytes=5242880`, med privat backup først. Hosting, faktisk Google Drev-deling, Safari og fysisk mobil er ikke testet. Seed-Drive-links og billeder er fiktive. Tidligere HTTP-antagelser om de gamle kundeformularer, lokale contentbank, mappe-/shootdeling og små testgrænser for vedhæftninger er forældede for de ændrede flows. De dækkes af de målrettede rettelsestests her; de uændrede domæneflows er testet som angivet ovenfor.
 
 Afklaret: mappebilledet er valgfrit for admin. Uden billede vises Google Drev-pladsholderen. Drive-link og Del med kunden er implementeret som aftalt.
+
+
+## Opfølgning: kalenderfejl i den lokale installation
+
+Fejlloggen viste manglende `files.purpose` og `folders.drive_url`, fordi migration 009 ikke var importeret i den lokale database. Efter privat SQL-backup (`storage/backups/before-009-20261112-164337.sql`) blev migrationen gennemført. Antal kunder, brugere, opslag, filkoblinger, filer, mapper, shootplaner og beskeder blev kontrolleret før og efter og var uændrede.
+
+Den lokale server blev genstartet med `bin/start-local.sh`, korrekte uploadgrænser og lokal mailopsamling. Admin-fælleskalender, admin-contentkalender og kundens contentkalender blev renderet direkte med deres faktiske roller og rene læseforespørgsler; alle tre gav korrekt kalender-HTML. Ingen adgangskoder, læsestatus eller godkendelsesstatus blev ændret af kontrollen. Login-siden på localhost:8000 svarede HTTP 200. Databasen er ikke nulstillet.
