@@ -52,3 +52,26 @@ if (postUploadForm) {
   contentInput.addEventListener('change', updateUploadCounts);
   postUploadForm.addEventListener('submit', updateUploadCounts);
 }
+
+// Vis omtrent fem beskeder og åbn tråden ved de nyeste uden at rulle hele siden.
+for (const thread of document.querySelectorAll('[data-message-scroll]')) {
+  const list = thread.querySelector('.message-list');
+  const messages = [...list.querySelectorAll('.message-item')];
+  if (!messages.length) continue;
+  let initialized = false;
+  const layoutThread = () => {
+    const atBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 16;
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    const visible = messages.slice(-5);
+    const height = visible.reduce((sum, message) => sum + message.getBoundingClientRect().height, 0) + gap * (visible.length - 1) + 16;
+    thread.style.maxHeight = Math.min(height, window.innerHeight * 0.7) + 'px';
+    if (!initialized) {
+      const target = messages.find(message => '#' + message.id === window.location.hash);
+      thread.scrollTop = target ? target.getBoundingClientRect().top - thread.getBoundingClientRect().top + thread.scrollTop - 8 : thread.scrollHeight;
+    } else if (atBottom) thread.scrollTop = thread.scrollHeight;
+    initialized = true;
+  };
+  layoutThread();
+  window.addEventListener('resize', layoutThread);
+  document.fonts?.ready.then(layoutThread);
+}
