@@ -1,5 +1,32 @@
 # MA Design & Marketing – hjemmeside og forespørgsler
 
+## Første launch på one.com – uden testdata
+
+Brug den rene `launch/`-pakke og [den præcise upload-/launchvejledning](docs/launch.md). Importér kun det samlede `schema.sql` i en **tom live-database**; det indeholder alle tabeller og registrerer migration 003–013. **Seed må aldrig køres på live.** Lokale filer og databasen er bevaret. Pakken har tomme beskyttede storage-mapper; produktionsconfigs udfyldes særskilt fra .example-filerne. Instruktioner længere nede om seed og MAMP gælder kun lokal/test.
+
+Generér dit eget admin-hash lokalt fra hjemmesidens rod:
+
+```sh
+php kundeportal/bin/hash-password.php
+```
+
+Kør præcis denne SQL i phpMyAdmin på live, efter schema-import. Erstat kun pladsholderen med hele hashet:
+
+```sql
+INSERT INTO users (
+    company_id, role, name, email, password_hash,
+    active, must_change_password, session_version
+) VALUES (
+    NULL, 'admin', 'Emma', 'info@ma-designmarketing.dk',
+    'INDSÆT_GENERERET_HASH_HER',
+    1, 0, 1
+);
+```
+
+Admin hedder Emma og logger ind med info@ma-designmarketing.dk og den adgangskode, du valgte lokalt. Der oprettes ingen testkonti eller kunder. Scriptet skal ikke uploades.
+
+---
+
 På `prisberegner.php` kan kunden vælge Social Media Management, Content Creation eller Grafisk design. De tre beregnere deler kontaktformular og takkeboks. PHP sender gyldige forespørgsler til kundeportalen, som gemmer dem under **Forespørgsler** og sender en notifikation. Social Media-priserne er fortsat **325 kr. pr. opslag, 200 kr. pr. story og 3.000 kr. for månedligt shoot**.
 
 Hvis portalens kald fejler eller tager mere end fem sekunder, sendes en direkte fallbackmail med PHP `mail()`. Der bruges ikke længere SMTP/PHPMailer til denne formular, og den tidligere `private/config.php` skal ikke udfyldes til dette flow. Både notifikation og fallback bruger `info@ma-designmarketing.dk` som afsender og kundens adresse som Reply-To.

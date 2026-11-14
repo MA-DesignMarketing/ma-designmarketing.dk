@@ -1,4 +1,6 @@
--- MariaDB 10.6+ / PHP 8.1+. Importér i en tom database.
+-- FØRSTE LIVE-INSTALLATION: MariaDB 10.6+ / PHP 8.1+. Importér kun i en tom database.
+-- Komplet schema til og med migration 013. Ingen kunder, brugere, opslag eller testdata.
+-- Kun teknisk initialisering: migrationer og den tomme rate-limit-række.
 -- Alle tidspunkter gemmes i UTC. Visning bruger Europe/Copenhagen.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
@@ -342,7 +344,7 @@ CREATE TABLE IF NOT EXISTS post_notifications (
  FOREIGN KEY (post_id, company_id) REFERENCES posts(id, company_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Kør én gang efter migration 010. Eksisterende tabeller ændres ikke.
+-- Forespørgsler fra alle tre services (migration 011 og 013).
 CREATE TABLE leads (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  source VARCHAR(80) NOT NULL,
@@ -391,3 +393,23 @@ CREATE TABLE lead_rate_limits (
  CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT INTO lead_rate_limits (id,requests_json) VALUES (1,'[]');
+
+-- Registrér de ændringer, der allerede er indbygget i dette samlede schema.
+-- Der findes ingen automatisk migrationskørsel i applikationen.
+CREATE TABLE schema_migrations (
+ migration VARCHAR(255) NOT NULL PRIMARY KEY,
+ applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO schema_migrations (migration) VALUES
+ ('003_meter_warnings.sql'),
+ ('004_content_plan.sql'),
+ ('005_content.sql'),
+ ('006_analytics.sql'),
+ ('007_brand.sql'),
+ ('008_messages.sql'),
+ ('009_portal_revisions.sql'),
+ ('010_company_calendar_color.sql'),
+ ('011_leads.sql'),
+ ('012_brand_book.sql'),
+ ('013_multi_service_inquiries.sql');

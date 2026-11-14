@@ -8,3 +8,6 @@ __pycache__/
 
 /storage/backups/*
 !/storage/backups/.gitkeep
+
+!/storage/uploads/.htaccess
+!/storage/logs/.htaccess

@@ -354,3 +354,24 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
 @media(max-width:600px) { .calculator-services { width: 100%; border-radius: 20px; } .calculator-services a { flex: 1 1 100%; text-align: center; } }
 
 @media(max-width:600px) { .calculator-panel .control-head { gap: 12px; flex-wrap: wrap; } }
+
+/* Privatlivspolitik og links under CVR i footeren. */
+.footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .65rem; }
+.privacy-policy { max-width: 850px; padding-block: clamp(3rem,7vw,6rem); overflow-wrap: anywhere; }
+.privacy-heading { margin-bottom: 3rem; }
+.privacy-heading h1 { margin-bottom: 1.25rem; }
+.privacy-heading p { color: var(--muted); }
+.privacy-policy section { padding-block: 2.5rem 0; margin-top: 2.5rem; border-top: 1px solid var(--line); }
+.privacy-policy h2 { font-size: clamp(1.7rem,3.2vw,2.3rem); line-height: 1.25; }
+.privacy-policy p, .privacy-policy address, .privacy-policy ul { max-width: none; margin-bottom: 1.25rem; }
+.privacy-policy address { font-style: normal; background: var(--peach-soft); padding: 1.5rem; border-radius: 16px; }
+.privacy-policy ul { padding-left: 1.4rem; }
+.privacy-policy li { margin-bottom: .5rem; }
+.privacy-cookie-declaration { margin-top: 2rem; min-width: 0; }
+.privacy-table-scroll { overflow-x: auto; margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: 12px; }
+.privacy-policy table { width: 100%; border-collapse: collapse; text-align: left; font-size: .95rem; }
+.privacy-policy th, .privacy-policy td { padding: 1rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+.privacy-policy thead { background: var(--peach-soft); }
+.privacy-policy tbody tr:last-child > * { border-bottom: 0; }
+.privacy-policy tbody th { min-width: 145px; }
+@media(max-width:600px) { .privacy-policy th, .privacy-policy td { padding: .75rem; } .privacy-policy tbody th { min-width: 115px; } }

@@ -1,5 +1,32 @@
 # Kundeportal · MA Design & Marketing
 
+## Første launch på one.com – uden testdata
+
+Brug den rene `launch/`-pakke og [den præcise upload-/launchvejledning](../docs/launch.md). Importér kun det samlede `schema.sql` i en **tom live-database**; det indeholder alle tabeller og registrerer migration 003–013. **Seed må aldrig køres på live.** Lokale filer og databasen er bevaret. Pakken har tomme beskyttede storage-mapper; produktionsconfigs udfyldes særskilt fra .example-filerne. Instruktioner længere nede om seed og MAMP gælder kun lokal/test.
+
+Generér dit eget admin-hash lokalt fra hjemmesidens rod:
+
+```sh
+php kundeportal/bin/hash-password.php
+```
+
+Kør præcis denne SQL i phpMyAdmin på live, efter schema-import. Erstat kun pladsholderen med hele hashet:
+
+```sql
+INSERT INTO users (
+    company_id, role, name, email, password_hash,
+    active, must_change_password, session_version
+) VALUES (
+    NULL, 'admin', 'Emma', 'info@ma-designmarketing.dk',
+    'INDSÆT_GENERERET_HASH_HER',
+    1, 0, 1
+);
+```
+
+Admin hedder Emma og logger ind med info@ma-designmarketing.dk og den adgangskode, du valgte lokalt. Der oprettes ingen testkonti eller kunder. Scriptet skal ikke uploades.
+
+---
+
 Ren PHP 8.1+ og MariaDB 10.6+, uden Composer eller build-trin. Al brugerfladetekst er dansk.
 
 ## Seneste rettelser · migration 009

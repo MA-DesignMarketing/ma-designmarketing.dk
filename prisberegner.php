@@ -27,6 +27,7 @@ $fieldError=static function(string $key)use($fejl):void{if(isset($fejl[$key])){e
 <!DOCTYPE html>
 <html lang="da">
 <head>
+<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="9b88bd8a-b84a-4e87-a63b-27660bf7e1eb" type="text/javascript"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prisberegner – MA Design & Marketing</title>
@@ -36,6 +37,7 @@ $fieldError=static function(string $key)use($fejl):void{if(isset($fejl[$key])){e
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/portal-link.js" defer></script>
+<script src="js/cookie-settings.js" defer></script>
 <script src="js/calculators.js" defer></script>
 <script src="js/inquiry.js" defer></script>
 </head>
@@ -186,7 +188,9 @@ $fieldError=static function(string $key)use($fejl):void{if(isset($fejl[$key])){e
 </div></section></main>
 <footer>
   <div class="wrap">
-    <span>© MA - Design &amp; Marketing 2026 <br> CVR: 4500 4368 </span>
+    <span>© MA - Design &amp; Marketing 2026 <br> CVR: 4500 4368
+      <span class="footer-links"><a href="privatlivspolitik.html">Privatlivspolitik</a><a href="privatlivspolitik.html#cookies" data-cookie-settings>Cookieindstillinger</a></span>
+    </span>
     <span class="tagline">DIN DIGITALE PARTNER</span>
   </div>
 </footer>

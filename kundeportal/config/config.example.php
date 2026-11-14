@@ -3,10 +3,11 @@ declare(strict_types=1);
 
 return [
     'database' => [
-        'host' => '127.0.0.1', 'port' => 8889, 'name' => 'ma_portal_test',
-        'username' => 'root', 'password' => '',
+        // Brug databaseoplysningerne fra one.coms kontrolpanel, aldrig MAMP-værdier.
+        'host' => 'DIN_DATABASESERVER_HOS_ONE_COM', 'port' => 3306, 'name' => 'DIT_DATABASE_NAVN',
+        'username' => 'DIN_DATABASE_BRUGER', 'password' => 'DIN_DATABASE_ADGANGSKODE',
     ],
-    'base_url' => 'https://kundeportal.ma-designmarketing.dk',
+    'base_url' => 'https://kundeportal.ma-designmarketing.dk', // Live: HTTPS og det præcise subdomæne.
     'lead_api_secret' => '', // Samme lange, tilfældige nøgle som hjemmesidens config.
     'calculator_pricing' => require __DIR__.'/priser.php',
     'lead_retention_months' => 12,
@@ -16,8 +17,8 @@ return [
     'message_attachment_max_bytes' => 5 * 1024 * 1024,
     'max_upload_bytes' => 25 * 1024 * 1024,
     'timezone' => 'Europe/Copenhagen',
-    'debug' => false,
-    'session_name' => 'ma_portal',
-    // Kun til MAMP via HTTP. Brug altid true på test og produktion.
+    'debug' => false, // Live: behold false. Tekniske fejl skal kun i den private log.
+    'session_name' => 'ma_portal_prod', // Eget navn, adskilt fra lokal/test.
+    // Live: altid true (Secure-cookie kræver HTTPS). Kun lokal HTTP må bruge false.
     'session_secure' => true,
 ];

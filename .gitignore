@@ -6,3 +6,7 @@ __pycache__/
 /config/forespoergsel-config.php
 /storage/logs/*
 !/storage/logs/.gitkeep
+
+!/private/storage/.htaccess
+!/storage/logs/.htaccess
+/launch/

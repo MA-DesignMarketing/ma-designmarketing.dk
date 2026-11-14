@@ -39,7 +39,7 @@ final class ErrorHandler
             View::render('errors/server', [
                 'title' => 'Vi kunne ikke vise siden',
                 'reference' => $reference,
-                'details' => Config::get('debug', false) ? (string) $error : null,
+                'details' => Config::get('debug', false) === true ? (string) $error : null,
             ], 'error');
         } catch (\Throwable $renderError) {
             while (ob_get_level() > 0) { ob_end_clean(); }

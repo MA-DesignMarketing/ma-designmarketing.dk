@@ -1,3 +1,4 @@
+-- MÅ ALDRIG KØRES PÅ LIVE-DATABASEN
 -- KUN til en tom lokal/testdatabase. Importér aldrig på produktion.
 -- Midlertidig adgangskode for alle tre brugere: SkiftMig!2026
 -- Første login kræver en ny adgangskode. Ingen rigtige kundeoplysninger.
