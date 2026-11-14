@@ -113,3 +113,42 @@ INSERT INTO leads (id,source,company_name,contact_name,email,phone,profile,messa
 INSERT INTO lead_status_log (lead_id,status,changed_at) VALUES
 (1,'new',UTC_TIMESTAMP()),(2,'new',UTC_TIMESTAMP()-INTERVAL 1 DAY),(2,'contacted',UTC_TIMESTAMP()),
 (3,'new',UTC_TIMESTAMP()-INTERVAL 2 DAY),(3,'contacted',UTC_TIMESTAMP()-INTERVAL 1 DAY),(3,'offer_sent',UTC_TIMESTAMP());
+
+-- Brandbog-demo: kun til nye, tomme testdatabaser. Billeder kopieres fra database/brand-fixtures/.
+START TRANSACTION;
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1001,1,'Abstrakt brandillustration 1.png','32061b92dbe2cda8ffe89746fbf880cd1e8b700dbff9d808.png','image/png',7005);
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1002,1,'Abstrakt brandillustration 2.png','e55c16abdf4224df2806dc9466ac82499752628a312bcc08.png','image/png',7004);
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1003,1,'Abstrakt brandillustration 3.png','c900d7602826cc56610e0ed9a2d3edaa25955fb6ad300233.png','image/png',7007);
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1004,1,'Abstrakt brandillustration 4.png','74fbb64f797198d8980d998ca6733823a9ad767d86b40828.png','image/png',6993);
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1005,1,'Abstrakt brandillustration 5.png','3260ea30d87b8aba3ae0e573848328374a53595f3f69edce.png','image/png',7012);
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1006,1,'Abstrakt brandillustration 6.png','94eb5e33302f26ed83883b333285cae22b60d2fe54895e43.png','image/png',7008);
+INSERT INTO brand_files (id,company_id,original_name,stored_name,mime,size) VALUES (1007,1,'Abstrakt brandillustration 7.png','ff235a54e2aaba52490a4cf4383dee1032b58946925d5c64.png','image/png',7008);
+INSERT INTO moodboard_images (company_id,name,file_id,sort_order) VALUES (1,'Varmt lys',1001,1);
+INSERT INTO moodboard_images (company_id,name,file_id,sort_order) VALUES (1,'Organiske former',1002,2);
+INSERT INTO moodboard_images (company_id,name,file_id,sort_order) VALUES (1,'Naturlig balance',1003,3);
+INSERT INTO moodboard_images (company_id,name,file_id,sort_order) VALUES (1,'Bløde flader',1004,4);
+INSERT INTO moodboard_images (company_id,name,file_id,sort_order) VALUES (1,'Rolige kontraster',1005,5);
+INSERT INTO brand_colors (company_id,name,color,sort_order) VALUES (1,'Fersken','#FEA77A',1);
+INSERT INTO brand_colors (company_id,name,color,sort_order) VALUES (1,'Mørk kakao','#332620',2);
+INSERT INTO brand_colors (company_id,name,color,sort_order) VALUES (1,'Creme','#FFF8F3',3);
+INSERT INTO brand_colors (company_id,name,color,sort_order) VALUES (1,'Salvie','#879780',4);
+INSERT INTO brand_colors (company_id,name,color,sort_order) VALUES (1,'Ler','#A47460',5);
+INSERT INTO brand_fonts (company_id,name,description,google_family,sort_order) VALUES (1,'Playfair Display','Overskrifter og korte, stemningsfulde citater.','Playfair Display',1);
+INSERT INTO brand_fonts (company_id,name,description,google_family,sort_order) VALUES (1,'Montserrat','Brødtekst, knapper og praktisk information.','Montserrat',2);
+INSERT INTO brand_fonts (company_id,name,description,google_family,sort_order) VALUES (1,'Lora','Redaktionelle detaljer og udvalgte fremhævelser.','Lora',3);
+INSERT INTO competitors (company_id,name,description,strengths,weaknesses,url,featured,sort_order) VALUES (1,'Velværerummet','Roligt lokalt behandlingssted med fokus på klassiske behandlinger.','Tydelig booking og høj genkendelighed.','Kommunikationen er upersonlig og viser sjældent hverdagen.','https://example.com',1,1);
+INSERT INTO competitors (company_id,name,description,strengths,weaknesses,url,featured,sort_order) VALUES (1,'Hudatelieret','Fagligt beauty-studio med en aktiv Instagram-profil.','Stærke guides og konkrete råd om hudpleje.','Mange tekniske ord gør det svært for nye kunder at følge med.','https://example.com',1,2);
+INSERT INTO competitors (company_id,name,description,strengths,weaknesses,url,featured,sort_order) VALUES (1,'Ro & Ritual','Fiktivt wellness-koncept med fokus på pauser i hverdagen.','','','https://example.com',0,3);
+INSERT INTO competitors (company_id,name,description,strengths,weaknesses,url,featured,sort_order) VALUES (1,'Nærvær Studio','Fiktiv lokal konkurrent med fleksible behandlingstider.','','','https://example.com',0,4);
+UPDATE brand_profiles SET visual_intro='Et varmt, roligt og sanseligt univers. Naturlige toner, bløde former og luft giver plads til faglighed og personlighed.',audience_details='{"age": "25–45 år", "gender": "Alle køn, med overvægt af kvinder", "lives": "Aarhus og opland", "works": "Lokalt eller i centrum", "values": "Tryghed, kvalitet og nærvær", "attitudes": "Vil have ærlige råd frem for hurtige løfter", "lifestyle": "En aktiv hverdag med plads til små pauser", "dreams": "Mere ro og bedre rutiner", "personality": "Nysgerrig, omsorgsfuld og kvalitetsbevidst", "buying_habits": "Booker online efter at have læst anmeldelser", "brand_loyalty": "Bliver ved, når relationen og kvaliteten er god", "usage_patterns": "Regelmæssige behandlinger hver 6.–8. uge", "channels": "Instagram, Google og nyhedsbreve"}',dos='Skriv i du-form og giv konkrete råd.\nVis små øjeblikke fra hverdagen.\nForklar faglige begreber i et enkelt sprog.',donts='Undgå garantier om resultater.\nUndgå pres, før/efter-løfter og hårdt salg.' WHERE company_id=1;
+UPDATE personas SET name='Sofie – den travle hverdag',details='{"age": "34 år", "gender": "Kvinde", "lives": "Risskov", "works": "Projektleder i Aarhus", "values": "Tid, balance og god service", "attitudes": "Vil forstå behandlingen før hun booker", "lifestyle": "Arbejde, familieliv og gåture", "dreams": "Et fast pusterum i kalenderen", "personality": "Praktisk, varm og grundig", "buying_habits": "Booker faste tider via mobilen om aftenen", "brand_loyalty": "Høj, når oplevelsen er stabil", "usage_patterns": "Behandling hver 6. uge", "channels": "Instagram og Google Maps"}',file_id=1005 WHERE company_id=1 AND sort_order=1;
+UPDATE personas SET name='Ida – den nysgerrige kunde',details='{"age": "27 år", "gender": "Kvinde", "lives": "Aarhus C", "works": "Grafisk designer i centrum", "values": "Ægthed, læring og gennemsigtighed", "attitudes": "Søger vejledning uden salgspres", "lifestyle": "Kreative projekter, yoga og cafébesøg", "dreams": "En enkel hudplejerutine der passer til hende", "personality": "Nysgerrig, visuel og eftertænksom", "buying_habits": "Sammenligner profiler og gemmer opslag før booking", "brand_loyalty": "Vokser med god personlig rådgivning", "usage_patterns": "Første behandling efterfulgt af et tilpasset forløb", "channels": "Instagram Reels, Stories og Google"}',file_id=1006 WHERE company_id=1 AND sort_order=2;
+UPDATE pillars SET examples='En dag i studiet, præsentation af teamet og små kundeøjeblikke.' WHERE id=1;
+UPDATE pillars SET examples='Tre rolige tips, svar på spørgsmål og forklaring af en behandling.' WHERE id=2;
+UPDATE pillars SET examples='Behandlingsguide, forberedelse og praktisk information om booking.' WHERE id=3;
+UPDATE hashtag_sets SET description='Bruges til team, studieliv og lokale historier.',sort_order=1 WHERE company_id=1 AND name='Hverdag';
+UPDATE hashtag_sets SET description='Den faste base på tværs af temaer.',sort_order=2 WHERE company_id=1 AND name='Generelle';
+INSERT INTO hashtag_sets (company_id,pillar_id,name,hashtags,description,sort_order) VALUES (1,2,'Viden','#hudplejetips #beautyviden #studiogloed','Kobles til faglige guides og gode råd.',3);
+INSERT INTO brand_materials (company_id,name,description,url,file_id,sort_order) VALUES (1,'Logopakke','Fiktivt eksempel på en delt logopakke. Erstat linket med kundens mappe.','https://drive.google.com/drive/folders/DEMO-BRAND-LOGO',NULL,1),(1,'Visuel reference','Neutral illustration til test af download.','',1001,2);
+UPDATE brand_profiles SET brand_analysis='',competitor_analysis='',tone_of_voice='',dos='',donts='',visual_intro='Et farverigt udtryk med fokus på enkelt håndværk.' WHERE company_id=2;
+COMMIT;

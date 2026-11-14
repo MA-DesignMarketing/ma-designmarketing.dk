@@ -8,7 +8,7 @@ use App\Core\Database;
 final class Pillar extends BrandItem
 {
     protected const TABLE = 'pillars';
-    protected const FIELDS = ['name','description','color','sort_order'];
+    protected const FIELDS = ['name','description','color','examples','sort_order'];
     public function forCompany(int $companyId): array
     {
         $q = Database::connection()->prepare('SELECT * FROM pillars WHERE company_id=:company_id ORDER BY sort_order,id');

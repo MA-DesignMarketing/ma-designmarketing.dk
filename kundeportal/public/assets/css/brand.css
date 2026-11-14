@@ -1,0 +1,72 @@
+/* Kun Brand-siden bruger den brede brandbog. */
+.portal-main.brand-main { max-width: 1536px; padding-inline: 48px; }
+.brand-main .page-header { width: 100%; }
+.brand-lead { margin-bottom: 40px; }
+.brand-book { display: grid; gap: 32px; }
+.brand-section { background: var(--cream); border-radius: 24px; padding: 48px; min-width: 0; scroll-margin-top: 24px; }
+.brand-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 40px; }
+.brand-column { min-width: 0; overflow-wrap: anywhere; }
+.brand-column + .brand-column { border-left: 1px solid rgb(51 38 32 / 18%); padding-left: 40px; }
+.brand-section h2 { font-size: clamp(1.6rem,2.1vw,2.2rem); }
+.brand-section h3 { font-size: 1.35rem; margin: 0 0 12px; }
+.brand-section h4 { font-size: .85rem; margin: 0 0 8px; }
+.brand-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.brand-copy { margin-bottom: 28px; }
+.brand-swatches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px 12px; margin-bottom: 36px; }
+.brand-swatches > div { display: flex; flex-direction: column; align-items: flex-start; font-size: 11px; gap: 6px; }
+.brand-swatch { display: block; width: 52px; height: 52px; border-radius: 50%; background: var(--swatch); border: 1px solid rgb(51 38 32 / 18%); }
+.brand-copy-button { background: none; border: 0; padding: 4px 0; font: inherit; text-decoration: underline; cursor: pointer; color: var(--brown); }
+.brand-font { margin-bottom: 24px; }
+.brand-font strong { display: block; font-size: 1.45rem; }
+.brand-font p { font-size: .85rem; }
+.brand-moodboard { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; }
+.brand-moodboard > a { grid-column: span 2; aspect-ratio: 3/4; min-width: 0; }
+.brand-moodboard > a:nth-child(n+4) { grid-column: span 3; aspect-ratio: 4/3; }
+.brand-moodboard img, .brand-persona-image img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 8px; }
+.brand-do-lists { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 20px; }
+.brand-do-lists ul { padding-left: 18px; margin: 0; }
+.brand-competitor-list { padding-left: 18px; }
+.brand-competitor-list li { margin-bottom: 18px; }
+.brand-competitor-list p { margin-bottom: 0; }
+.brand-persona-image { float: right; width: 32%; aspect-ratio: 3/4; margin: 0 0 16px 16px; }
+.brand-persona .eyebrow { font-size: 10px; letter-spacing: 1px; }
+.brand-audience-group { clear: both; margin: 24px 0; }
+.brand-audience-group dl { margin: 0; }
+.brand-audience-group dl div { margin-bottom: 8px; }
+.brand-audience-group dt, .brand-audience-group dd { display: inline; margin: 0; }
+.brand-audience-group dt { font-weight: 700; margin-right: .4em; }
+.brand-list-item + .brand-list-item { border-top: 1px solid rgb(51 38 32 / 18%); padding-top: 24px; margin-top: 24px; }
+.brand-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--swatch); border: 1px solid rgb(51 38 32 / 18%); }
+.brand-lightbox { border: 0; background: var(--cream); border-radius: 16px; padding: 52px 20px 20px; max-width: min(94vw,1200px); max-height: 94dvh; }
+.brand-lightbox::backdrop { background: rgb(51 38 32 / 75%); }
+.brand-lightbox > img { display: block; max-width: 100%; max-height: 78dvh; object-fit: contain; }
+.brand-lightbox-close { position: absolute; top: 5px; right: 12px; border: 0; background: none; font-size: 32px; color: var(--brown); min-width: 44px; min-height: 44px; cursor: pointer; }
+.brand-admin-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.brand-admin-top form > .btn { margin: 0; }
+.brand-admin form { max-width: none; }
+.brand-admin-list { border-top: 1px solid var(--line); padding-top: 32px; margin-top: 40px; scroll-margin-top: 24px; }
+.brand-admin-list .help { margin: 0 0 20px; }
+.brand-editor { border-top: 1px solid var(--line); padding: 18px 0; }
+.brand-editor summary { font-weight: 700; cursor: pointer; }
+.brand-editor form { padding-bottom: 20px; }
+.brand-admin input[type=checkbox] { width: auto; min-height: 0; }
+.brand-admin input[type=color] { max-width: 100px; padding: 4px; }
+.brand-fieldset { margin: 24px 0; border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+.brand-fieldset legend { font-weight: 700; padding: 0 8px; }
+.brand-admin-fields { display: grid; grid-template-columns: minmax(120px,1fr) minmax(0,2fr); align-items: center; gap: 12px 20px; }
+.brand-admin-fields label { margin: 0; }
+.brand-crop-preview { width: 150px; aspect-ratio: 3/4; margin-top: 16px; }
+.brand-crop-preview:has(img[hidden]) { display: none; }
+.brand-crop-wide { width: 220px; aspect-ratio: 4/3; }
+.brand-crop-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+@media(max-width:1023px) {
+ .brand-columns { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0,1fr); gap: 32px; }
+ .brand-column + .brand-column { border-left: 0; border-top: 1px solid rgb(51 38 32 / 18%); padding: 32px 0 0; }
+ .brand-admin-top { flex-wrap: wrap; }
+}
+@media(max-width:600px) {
+ .portal-main.brand-main { padding-inline: 20px; }
+ .brand-section { padding: 24px; }
+ .brand-admin-fields { grid-template-columns: minmax(0,1fr); }
+ .brand-admin-fields label { margin-top: 12px; }
+}

@@ -20,7 +20,7 @@ $currentPath = (new App\Core\Request())->path(); ?>
     </nav>
     <p class="sidebar-note">Din digitale partner</p>
   </aside>
-  <main id="main" class="portal-main" tabindex="-1">
+  <main id="main" class="portal-main <?= ($brandPage??false)?'brand-main':'' ?>" tabindex="-1">
     <header class="page-header"><p class="eyebrow">DIN KUNDEPORTAL</p><p>Hej <?= e($user['name']) ?></p></header>
     <?php require APP_ROOT . '/app/Views/partials/flash.php'; ?>
     <?= $content ?>

@@ -101,6 +101,7 @@ $router->add('GET','/admin/kunder/{id}/analyse',[$reports,'index'],$admin);
 $router->add('GET','/admin/kunder/{id}/analyse/{month}',[$reports,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/analyse/{month}',[$reports,'update'],$admin);
 $brandAdmin = new App\Controllers\Admin\BrandController();
+$router->add('GET','/brand/fil/{id}',[new App\Controllers\Client\BrandFileController(),'show'],[RequireAuth::class]);
 $router->add('GET','/brand',[new App\Controllers\Client\BrandController(),'show'],[RequireAuth::class]);
 $router->add('GET','/admin/kunder/{id}/brand',[$brandAdmin,'edit'],$admin);
 $router->add('POST','/admin/kunder/{id}/brand/{section}',[$brandAdmin,'update'],$admin);

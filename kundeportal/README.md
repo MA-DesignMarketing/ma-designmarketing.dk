@@ -536,3 +536,53 @@ Kommandoen viser den lokale databaseopsætning; brug værdierne fra det pågæld
 Config: `lead_api_secret` matcher hjemmesidens nøgle; `lead_pricing=['post'=>325,'story'=>200,'monthly_shoot'=>3000]`; `lead_retention_months=12`; `mail_transport=log` lokalt og `mail` på produktion. Gem aldrig nøgler i Git. `bin/cron.php` og almindelige adminvisninger rydder op. Tabt slettes ved næste oprydning, Ny/Kontaktet efter den konfigurerede periode uden ændringer; Tilbud sendt/Vundet bevares.
 
 Start lokalt fra hjemmesidens projektmappe i to terminaler med `bash kundeportal/bin/start-local.sh` og `bash bin-start-website.sh`. Notifikationer logges i `storage/logs/local-mail.eml` i portalen. Se [samlet opsætning og test](docs/forespoergsler-011.md).
+
+## Brandbog: redesign af Dit brand (migration 012)
+
+Kundevisningen på `/brand` har fem sektioner: Visuel retning, Konkurrentanalyse, Målgruppe, Content Pillars og Hashtags samt Brandmaterialer. Tomme felter, kolonner og sektioner udelades. En helt tom brandbog viser beskeden om, at den er på vej. Kunden kan kun læse, kopiere HEX/hashtags, se billeder og downloade materialer.
+
+Admin redigerer de samme fem sektioner under **Kunder → kunde → Brand**. Profiltekst gemmes pr. sektion, lister gemmes pr. række. Brug Rækkefølge til sortering (laveste tal først). Der er højst 6 farver, 4 skrifttyper, 5 moodboard-billeder, 2 fremhævede konkurrenter og 2 personas. Eksisterende ekstra personas slettes ikke ved migration; de kan fortsat administreres, mens kundevisningen bruger de første to. Knap **Se som kunde** åbner `/brand` i den eksisterende skrivebeskyttede kundevisning. Slå Brand-modulet til for kunden, når indholdet er klar.
+
+Google Fonts-feltet er valgfrit: skriv familiens præcise navn, fx `Playfair Display`. Navnet vises med denne font, hvis Google Fonts kan levere den; ellers bruges standardskriften. Billeder skal være JPG, PNG eller WEBP, højst 5 MB. Moodboardets tre første billeder beskæres centralt i 3:4, de sidste to i 4:3; personas bruger 3:4. Forhåndsvisningen viser beskæringen. Brandmaterialer kan være et http/https-link eller en uploadet PDF, JPG, PNG, WEBP, SVG eller ZIP på højst 5 MB. Serverens PHP-uploadgrænser skal også tillade 5 MB (fx `upload_max_filesize=8M`, `post_max_size=12M`). Uploads gemmes uden for public og udleveres via `/brand/fil/{id}`. SVG og ZIP leveres altid som vedhæftede downloads, aldrig inline. Billederne kan kun læses af admin eller kunder med det rette company_id og et aktivt Brand-modul.
+
+### Eksisterende database: migrér, nulstil ikke
+
+Migrationen beholder eksisterende brandanalyse, konkurrentanalyse, målgruppetekst, tone of voice, gør/gør ikke, personas, pillars og hashtags. Eksisterende delte brandfiler bliver poster i Brandmaterialer med samme fysiske fil; de oprindelige filer og relationer bevares. Private filer bliver ikke gjort offentlige. Nye målgruppe- og personadetaljer gemmes struktureret i deres nye detaljefelter. Ingen af disse felter gætter på indhold fra den gamle fritekst.
+
+Kør fra hjemmesidens rodmappe med den lokale opsætning (`127.0.0.1:3306`, database/bruger `kundeportal`). `-p` spørger efter databaseadgangskoden. Tilpas forbindelsesværdierne, hvis din config bruger andre:
+
+```sh
+mkdir -p kundeportal/storage/backups
+mariadb-dump -h 127.0.0.1 -P 3306 -u kundeportal -p kundeportal > kundeportal/storage/backups/before-012.sql
+mariadb -h 127.0.0.1 -P 3306 -u kundeportal -p kundeportal < kundeportal/database/migrations/012_brand_book.sql
+```
+
+Kør migration 012 **én gang**, efter de tidligere migrationer til og med 011. Importér ikke schema eller seed oven i en eksisterende database. På one.com uden terminal: eksportér først databasen i phpMyAdmin, og importér derefter kun `database/migrations/012_brand_book.sql` i den rigtige database. Upload samtidig de ændrede PHP-, CSS- og JavaScript-filer. Bevar din egen `config/config.php` og hele storage.
+
+### Ny, separat testinstallation
+
+Importér `database/schema.sql` og derefter `database/seed.sql` i en **tom testdatabase**; kør ikke migrationerne bagefter. Kopiér også de nye neutrale demoillustrationer (lokalt genererede PNG-billeder uden personer):
+
+```sh
+cp -R kundeportal/database/brand-fixtures/. kundeportal/storage/uploads/
+```
+
+Gør dette ud over de eksisterende fixture-kopier ovenfor. Studio Glød har 5 farver, 3 skrifttyper, 5 moodboard-billeder, 4 konkurrenter (2 fremhævede), en fuld målgruppe, 2 fulde personas med billeder, 3 pillars, 3 hashtag-samlinger og 2 materialer. Drive-linket er et tydeligt demo-link. Form & Farve har kun visuel intro og en kort målgruppetekst; Brand-modulet er fortsat slået fra som i den oprindelige seed. Slå det til under moduler for at teste den delvise visning. Opret en ny testkunde og slå Brand til for at teste den helt tomme side. Seed og demo-filer må ikke importeres i produktion.
+
+### Kontrol
+
+```sh
+php kundeportal/tests/brand_book.php
+```
+
+Test desuden i browseren med separate admin- og kundesessioner:
+
+- Studio Glød: alle fem sektioner, fem moodboard-billeder, sammenlignelige målgruppefelter og to materialer.
+- Form & Farve med Brand slået til: kun de udfyldte sektioner. En helt ny kunde med Brand: “Din brandbog er på vej …”.
+- Kopiér HEX og en hashtag-samling; indsæt i et tekstfelt og kontrollér “Kopieret”. Test `#abc`, en ugyldig farve og koblingen mellem farvevælger/HEX i admin.
+- Åbn et moodboard- og personabillede; luk med kryds og Esc, og kontrollér fokus. Test ved ca. 390 px og 1680 px.
+- Admin: tilføj, redigér, sortér og slet listeposter. Gem én sektion og kontrollér “Gemt”; redigér uden at gemme og forsøg at forlade siden. Kontroller beskæringspreview ved billedvalg.
+- Upload gyldige billeder og materialer; afvis en falsk JPG og en fil over 5 MB. SVG skal downloades uden at køre i browseren.
+- Log ind som kunde: forsøg GET/POST på `/admin/kunder/1/brand/visual` med gyldigt kunde-CSRF-token; serveren skal afvise. Admin-POST uden CSRF skal afvises. En brandfil tilhørende en anden kunde skal give 404. Gentag redigeringsforsøget i “Se som kunde”.
+
+**Andre kundesiders bredde (ikke ændret):** Alle bruger den fælles `.portal-main` i `app.css` med max-width 1360 px og op til 80 px indvendig luft. `.card` har max-width 800 px; det bruges på Overblik, Din aftale og Analyse (kort i grids bliver smallere). Content bruger også fællescontaineren med sine egne mappe-/shootgrids. Contentplanen har allerede sin egen `.portal-main:has(.contentplan-split)`-regel med ubegrænset max-width og 24 px sideluft. Der blev ikke fundet en fælles 620 px-regel for disse kundesider. Kun Brand-siden får nu `.brand-main`: op til 1440 px indhold plus 48 px sideluft og fuldbredde sektionskort.

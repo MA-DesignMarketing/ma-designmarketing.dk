@@ -4,5 +4,5 @@ namespace App\Models;
 final class Persona extends BrandItem
 {
     protected const TABLE = 'personas';
-    protected const FIELDS = ['name','description','sort_order'];
+    protected const FIELDS = ['name','description','details','file_id','sort_order'];
 }

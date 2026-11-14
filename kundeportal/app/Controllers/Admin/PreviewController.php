@@ -20,7 +20,7 @@ final class PreviewController
         }
         session_regenerate_id(true);
         $_SESSION['preview_company_id'] = (int) $company['id'];
-        Response::redirect('/');
+        Response::redirect($request->input('destination')==='/brand'?'/brand':'/');
     }
 
     public function stop(Request $request): void

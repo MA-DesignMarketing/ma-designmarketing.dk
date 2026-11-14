@@ -16,6 +16,10 @@ declare(strict_types=1);
 <script src="<?= e(url('/assets/js/content-plan.js')) ?>" defer></script>
 <script src="<?= e(url('/assets/js/dashboard.js')) ?>" defer></script>
 <script src="<?= e(url('/assets/js/leads.js')) ?>" defer></script>
+<?php if($brandPage??false): ?>
+<link rel="stylesheet" href="<?= e(url('/assets/css/brand.css')) ?>">
+<script src="<?= e(url('/assets/js/brand.js')) ?>" defer></script>
+<?php endif; ?>
 </head>
 <body>
 <a href="#main" class="skip-link">Gå til indhold</a>

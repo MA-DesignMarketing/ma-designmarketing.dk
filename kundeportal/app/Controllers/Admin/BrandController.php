@@ -2,36 +2,26 @@
 declare(strict_types=1);
 namespace App\Controllers\Admin;
 use App\Core\{FormState,Request,Response,Session};
-use App\Models\{BrandProfile,CompanyModule,File};
-use App\Services\BrandService;
+use App\Models\CompanyModule;
+use App\Services\{BrandBook,BrandBookService};
 final class BrandController extends AdminController
 {
     public function edit(Request $request,string $id): void
     {
         $company=$this->company($id);
-        $profile=(new BrandProfile())->forCompany((int)$id)??array_fill_keys(array_keys(BrandProfile::FIELDS),'')+['version'=>0];
-        $groups=[];$service=new BrandService();
-        foreach(BrandService::GROUPS as $kind=>$label){$groups[$kind]=$service->model($kind)->forCompany((int)$id);}
-        $state=FormState::pull('brand:'.$id,[]);
-        $files=(new File())->forCompany((int)$id);
-        foreach($files as &$file){$file['visible']=(new File())->clientVisible((int)$file['id'],(int)$id);}unset($file);
-        $this->render('companies/brand',$state+['title'=>'Brand','company'=>$company,'tab'=>'brand','profile'=>$profile,'groups'=>$groups,'files'=>$files,'enabled'=>in_array('brand',(new CompanyModule())->enabled((int)$id),true)]);
+        $this->render('companies/brand',FormState::pull('brand:'.$id,[])+BrandBook::data((int)$id)+['title'=>'Dit brand','company'=>$company,'tab'=>'brand','brandPage'=>true,'enabled'=>in_array('brand',(new CompanyModule())->enabled((int)$id),true)]);
     }
-
     public function update(Request $request,string $id,string $section): void
     {
         $this->company($id);
-        if(!in_array($section,['profile','assets',...array_keys(BrandService::GROUPS)],true)){Response::error(404);}
-        $itemId=$request->input('item_id','0');
-        if(!ctype_digit($itemId)||strlen($itemId)>18){Response::error(404);}
+        if(!isset(BrandBook::GROUPS[$section])&&!isset(BrandBook::PROFILE_SECTIONS[$section])){Response::error(404);}
+        $itemId=$request->input('item_id','0');if(!ctype_digit($itemId)||strlen($itemId)>18){Response::error(404);}
         if(!in_array($request->input('action','save'),['save','delete'],true)){Response::error(404);}
-        $values=[];
-        foreach(array_merge(array_keys(BrandProfile::FIELDS),['version','name','description','sort_order','color','hashtags','pillar_id','is_brand_asset']) as $field){$values[$field]=$request->input($field);}
+        $fields=['version','action','name','description','sort_order','color','google_family','strengths','weaknesses','url','featured','hashtags','pillar_id','examples','remove_image','visual_intro','brand_analysis','competitor_analysis','target_audience','tone_of_voice','dos','donts'];
+        $values=[];foreach([...$fields,...array_map(static fn($key)=>'audience_'.$key,BrandBook::audienceKeys())] as $field){$values[$field]=$request->input($field);}
         $values['section']=$section;$values['item_id']=$itemId;
-        try{
-            (new BrandService())->save((int)$id,$section,(int)$itemId,$values,$request->input('action')==='delete');
-            Session::flash('Brandet er opdateret. Kunden ser ændringerne, når Brand-modulet er slået til.');
-        }catch(\DomainException $error){FormState::save('brand:'.$id,$values,[$error->getMessage()]);}
-        Response::redirect('/admin/kunder/'.$id.'/brand');
+        try{(new BrandBookService())->save((int)$id,$section,(int)$itemId,$values,$request->uploads('brand_file'));Session::flash('Gemt');}
+        catch(\DomainException $error){FormState::save('brand:'.$id,$values,[$error->getMessage().' Vælg eventuelle uploadfiler igen.']);}
+        Response::redirect('/admin/kunder/'.$id.'/brand#brand-'.$section);
     }
 }
