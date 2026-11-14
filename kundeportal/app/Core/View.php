@@ -10,7 +10,7 @@ final class View
         if(in_array($layout,['admin','client'],true)&&!array_key_exists('menuUnread',$data)){
             $actor=Auth::user();$data['menuUnread']=0;
             if($actor){
-                if($layout==='admin'&&$actor['role']==='admin'&&!Auth::isPreviewing()){$data['menuUnread']=(new \App\Models\Message())->unreadForAdmin();}
+                if($layout==='admin'&&$actor['role']==='admin'&&!Auth::isPreviewing()){$data['menuUnread']=(new \App\Models\Message())->unreadForAdmin();$data['leadNewCount']=(new \App\Models\Lead())->newCount();}
                 elseif($layout==='client'&&($actor['role']==='client'||Auth::isPreviewing())){$data['menuUnread']=(new \App\Models\Message())->unreadForClient(Auth::companyId());}
             }
         }

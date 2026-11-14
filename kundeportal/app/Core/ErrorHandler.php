@@ -34,6 +34,7 @@ final class ErrorHandler
             SecurityHeaders::send();
             http_response_code(500);
         }
+        if((new Request())->path()==='/api/forespoergsel'){Response::json(503,['success'=>false,'message'=>'Forespørgslen kunne ikke modtages lige nu.']);}
         try {
             View::render('errors/server', [
                 'title' => 'Vi kunne ikke vise siden',

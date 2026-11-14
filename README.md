@@ -1,43 +1,47 @@
-# MA Design & Marketing – hjemmeside
+# MA Design & Marketing – hjemmeside og forespørgsler
 
-Hjemmesiden og prisberegneren ligger i denne mappe. Kundeportalen har sin egen [vejledning](kundeportal/README.md).
+Prisberegnerens felter, validering, prisvisning og takkebesked er bevaret. PHP sender gyldige forespørgsler til kundeportalen, som gemmer dem under **Forespørgsler** i admin og sender en notifikation. Priserne er **325 kr. pr. opslag, 200 kr. pr. story og 3.000 kr. for månedligt shoot** begge steder.
 
-## Aktiver e-mail fra prisberegneren
+Hvis portalens kald fejler eller tager mere end fem sekunder, sendes en direkte fallbackmail med PHP `mail()`. Der bruges ikke længere SMTP/PHPMailer til denne formular, og den tidligere `private/config.php` skal ikke udfyldes til dette flow. Både notifikation og fallback bruger `info@ma-designmarketing.dk` som afsender og kundens adresse som Reply-To.
 
-PHP 8.1+ med OpenSSL kræves. PHPMailer er allerede installeret manuelt i `private/vendor/phpmailer/src/` med `PHPMailer.php`, `SMTP.php` og `Exception.php`; upload mappen samlet. Hverken Composer eller et build-trin er nødvendigt på one.com. Ved geninstallation kopieres de tre klasser og LICENSE fra [det officielle release](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.2.0) til samme placering.
+## Opsætning
 
-1. Åbn `private/config.php`. Hvis filen ikke findes, kopiér `private/config.example.php` til `private/config.php`.
-2. Indsæt mailkontoens adgangskode i `smtp.password`. Brugernavnet er `info@ma-designmarketing.dk`, host er `send.one.com`, og porten er `465`. Forbindelsen bruger SSL/TLS med certifikatkontrol.
-3. Upload `social-media-management.php`, `api/`, `private/`, `js/inquiry.js` og den opdaterede `css/style.css` via SFTP. Upload også skjulte `.htaccess`-filer. `private/config.php` er ignoreret af Git og skal derfor sættes op særskilt på webhotellet.
-4. Kontrollér, at `private/storage/` kan skrives af PHP, og at et direkte besøg på `/private/config.php` giver 403. `private/.htaccess` beskytter hele mappen, også logfiler og biblioteket. Undlad at fjerne denne fil.
-5. Genindlæs uden cache, send en test via beregneren, og kontrollér indbakken/spam hos `info@ma-designmarketing.dk`. Svar på mailen: Reply-To skal være kundens adresse.
+PHP 8.1+ med cURL kræves på hjemmesiden. Portalen bruger sin eksisterende MariaDB/PDO-opsætning.
 
-Den lokale config-fil er oprettet, men adgangskoden er **ikke udfyldt**. Der er ikke uploadet filer eller sendt produktionsmails som led i implementeringen. Skriv adgangskoden direkte i den lokale/serverens config – ikke i JavaScript eller Git.
+1. Importér portalens migration **011** i eksisterende databaser efter 010; nulstil ikke databasen. Se [portalens README](kundeportal/README.md#forespørgsler-fra-prisberegneren--migration-011).
+2. Kopiér `config/forespoergsel-config.example.php` til `config/forespoergsel-config.php` på hjemmesiden. Udfyld portalens base-URL, en tilfældig hemmelig nøgle på mindst 32 tegn og timeout 5.
+3. Sæt **samme nøgle** i `lead_api_secret` i `kundeportal/config/config.php`. Brug `lead_pricing` med 325/200/3000 og `lead_retention_months=12`.
+4. På one.com bruges `portal_url=https://kundeportal.ma-designmarketing.dk`, hjemmesidens `mail_mode=mail` og portalens `mail_transport=mail`. `base_url`, database og øvrige portalværdier bevares for miljøet.
+5. Upload de ændrede portal-filer og hjemmesidens `private/`, `api/`, `config/`, `storage/` og `tests/website-router.php`. Bevar eksisterende rigtige configs. Upload også skjulte `.htaccess`-filer. `config/forespoergsel-config.php` og portalens `config.php` er ignoreret af Git og skal overføres særskilt.
+6. Sørg for, at `storage/logs` og de eksisterende private lagermapper kan skrives af PHP. Direkte HTTP-adgang til config/storage skal give 403. Kontrollér derefter, at en test både findes i admin og giver en mail – en fallbackmail alene betyder, at portalkaldet skal undersøges.
 
-## Lokal brug
+En nøgle kan genereres lokalt med `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`. Indsæt den privat i begge configs, ikke i JavaScript eller Git. **De lokale configs er allerede oprettet med samme nøgle, lokale adresser og mail-logning.** Intet er uploadet til one.com.
 
-Brug MAMP med projektmappen som document root, og åbn `/social-media-management.php` via MAMP-adressen. PhpStorms almindelige HTML-preview udfører ikke PHP.
+## Lokal start
 
-Alternativt kan PHPs udviklingsserver bruges fra projektmappen:
+Kør fra denne projektmappe i hver sit terminalvindue:
 
 ```sh
-php -S localhost:8001 -t . tests/website-router.php
+bash kundeportal/bin/start-local.sh
 ```
 
-Åbn `http://localhost:8001/social-media-management.php`. Routeren beskytter de private mapper lokalt, hvor `.htaccess` ellers ikke bruges. Port 8001 er adskilt fra kundeportalens lokale port 8000. En lokal afsendelse til one.com kræver også de korrekte SMTP-oplysninger; en tom adgangskode giver en venlig fejl og sender ingen mail.
+```sh
+bash bin-start-website.sh
+```
 
-## Spambeskyttelse og samtykke
+- Portal: `http://localhost:8000/admin/forespoergsler`.
+- Hjemmeside: `http://localhost:8001/social-media-management.php`.
+- Hjemmesidens lokale config: `portal_url=http://localhost:8000`, `mail_mode=log`.
+- Portalens lokale config: `base_url=http://localhost:8000`, `session_secure=false`, `mail_transport=log`.
+- Notifikationer: `kundeportal/storage/logs/local-mail.eml`.
+- Fallbackmails: `storage/logs/website-mail.eml`.
 
-Formularen kræver samtykke til kontakt og mindst cirka tre sekunder fra sidens indlæsning. Den skjulte honeypot, serverregistreret formular-id og en IP-grænse på fem afsendelsesforsøg pr. time beskytter mod spam uden CAPTCHA. Kontaktoplysninger gemmes ikke i en database eller i applikationens filer; de sendes kun pr. e-mail. Session og rate-filer indeholder kun sikkerhedsmetadata.
-
-Linket `privatlivspolitik.html` er en pladsholder, som skal pege på den rigtige privatlivspolitik, når siden findes.
+Lokalt sendes ingen mails. PhpStorms statiske HTML-preview udfører ikke PHP. Brug de to servere ovenfor, så server-til-server-kaldet kører mellem to forskellige PHP-processer.
 
 ## Test
 
-Vent mindst tre sekunder, udfyld formularen og samtykket, og send. Kontrollér mailens valg/pris, Reply-To og bekræftelsen. Prøv også manglende samtykke, ugyldig e-mail og afsendelse før tre sekunder: ingen mail må sendes. Sjette valide forsøg fra samme IP inden for en time afvises. Endpointet returnerer JSON med `success` og `message`, også ved fejl.
+Vent mindst tre sekunder, udfyld formularen og samtykket, og send. Kontrollér pris/valg i admin og i portalens mail-log. Stop derefter **kun portalens terminal** med Ctrl+C, send igen med hjemmesiden fortsat kørende, og kontrollér samme takkebesked samt fallbackens mail-log. Start portalen igen bagefter.
 
-```sh
-php tests/inquiry.php
-```
+Afprøv også manglende felter, forkert hemmelig nøgle, tre forespørgsler pr. mailadresse pr. døgn, ti i alt pr. time, Opret som kunde, statushistorik og sletning. Hjemmesidens eksisterende fem forsøg pr. IP pr. time gælder stadig. Tabt slettes ved næste oprydning; Ny/Kontaktet slettes efter 12 måneder uden ændringer. Linket `privatlivspolitik.html` er fortsat en pladsholder.
 
-Læs [funktion, test og fejlsøgning](docs/prisberegner-mail.md). Der er ingen databaseændringer.
+Se [detaljer, migrationskommandoer og testresultater](kundeportal/docs/forespoergsler-011.md).

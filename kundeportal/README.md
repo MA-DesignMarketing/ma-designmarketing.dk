@@ -518,3 +518,21 @@ Admin-overblikkets fælleskalender har sticky one-click kundefilter, måned/uge,
 ### Fælleskalenderens filtre og overlay – opfølgende rettelser
 
 Eksisterende opslag åbnes direkte i redigering med én overskrift og fast kundeidentitet. Nye opslag springer kundevalget over ved præcis én valgt kunde. Format- og statusfiltre kombineres med kundefiltret, har dynamiske antal, URL-værdier og sammenklappelige grupper. Godkendelseslisten følger fortsat kun kunder. Der er **ingen nye databaseændringer eller migrationer** i denne rettelse (migration 010 fra kundefarverne er fortsat forudsat). Se [testresultater og kort testliste](docs/faelleskalender-filtre-overlay-test.md).
+
+### Forespørgsler fra prisberegneren – migration 011
+
+`POST /api/forespoergsel` modtager hjemmesideforespørgsler med `X-Portal-Secret`, validerer, genberegner pris og gemmer før notifikationen sendes. Admin har menuen **Forespørgsler**, statushistorik, private notater, kundeoprettelse og sletning. Kunder og Se som kunde har ingen adgang. Priserne er efter afklaring **325 kr./opslag, 200 kr./story og 3.000 kr. for månedligt shoot**.
+
+**Eksisterende databaser migreres, ikke nulstilles.** Kør fra hjemmesidens projektmappe én gang i et miljø, hvor 011 endnu ikke er kørt:
+
+```sh
+mariadb --host=127.0.0.1 --port=3306 --user=kundeportal --password kundeportal < kundeportal/database/migrations/011_leads.sql
+```
+
+Kommandoen viser den lokale databaseopsætning; brug værdierne fra det pågældende miljøs config ved andre databaser/MAMP-porte. På one.com importeres samme fil i den rigtige database via phpMyAdmin. Kør ikke schema.sql eller seed.sql i en eksisterende database.
+
+**011 er allerede kørt lokalt**, efter backup til `storage/backups/before-011-20261112-210956.sql`. Kunder, brugere og opslag er bevaret. Kør ikke migrationen igen dér. Nye installationer bruger det opdaterede schema.sql og seed.sql, der også indeholder tre fiktive forespørgsler.
+
+Config: `lead_api_secret` matcher hjemmesidens nøgle; `lead_pricing=['post'=>325,'story'=>200,'monthly_shoot'=>3000]`; `lead_retention_months=12`; `mail_transport=log` lokalt og `mail` på produktion. Gem aldrig nøgler i Git. `bin/cron.php` og almindelige adminvisninger rydder op. Tabt slettes ved næste oprydning, Ny/Kontaktet efter den konfigurerede periode uden ændringer; Tilbud sendt/Vundet bevares.
+
+Start lokalt fra hjemmesidens projektmappe i to terminaler med `bash kundeportal/bin/start-local.sh` og `bash bin-start-website.sh`. Notifikationer logges i `storage/logs/local-mail.eml` i portalen. Se [samlet opsætning og test](docs/forespoergsler-011.md).

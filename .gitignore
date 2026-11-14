@@ -3,3 +3,6 @@
 !/private/storage/.gitkeep
 .DS_Store
 __pycache__/
+/config/forespoergsel-config.php
+/storage/logs/*
+!/storage/logs/.gitkeep

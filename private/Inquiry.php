@@ -2,7 +2,6 @@
 declare(strict_types=1);
 namespace Website;
 
-use PHPMailer\PHPMailer\PHPMailer;
 
 final class Inquiry
 {
@@ -77,40 +76,20 @@ final class Inquiry
         if($errors){return [422,['success'=>false,'message'=>'Kontrollér de markerede felter og prøv igen. Du kan også skrive til info@ma-designmarketing.dk.','errors'=>$errors],$data];}
         try{
             if(!RequestSecurity::allowAttempt()){return [429,['success'=>false,'message'=>'Der kan højst sendes fem forespørgsler pr. time. Prøv igen senere, eller skriv til info@ma-designmarketing.dk.']];}
-            self::send($data);
+            try{PortalClient::send($data,(string)$input['_form_id']);}
+            catch(\Throwable $error){
+                // Log kun fejltype/status, aldrig nøgle, persondata eller svarindhold.
+                $reason=$error instanceof \RuntimeException?$error->getMessage():get_class($error);
+                error_log('[prisberegner] Portal fejlede; fallback bruges: '.$reason);
+                NativeMail::send($data);
+            }
             return [200,['success'=>true,'message'=>self::SUCCESS]];
         }catch(\Throwable $error){
             // Ingen adgangskoder, kontaktoplysninger eller formularindhold i loggen.
-            $reason=$error instanceof \RuntimeException&&in_array($error->getMessage(),['configuration_missing','configuration_incomplete','rate_storage_unavailable'],true)?$error->getMessage():get_class($error);
+            $reason=$error instanceof \RuntimeException&&in_array($error->getMessage(),['rate_storage_unavailable','fallback_mail_failed'],true)?$error->getMessage():get_class($error);
             error_log('[prisberegner] '.gmdate('c').' '.$reason);
             return [503,['success'=>false,'message'=>self::FAILURE]];
         }
     }
 
-    private static function send(array $data): void
-    {
-        $path=__DIR__.'/config.php';
-        if(!is_file($path)){throw new \RuntimeException('configuration_missing');}
-        $config=require $path;$smtp=$config['smtp']??[];
-        if(!is_string($smtp['host']??null)||!is_int($smtp['port']??null)||!is_string($smtp['username']??null)||!is_string($smtp['password']??null)||$smtp['password']===''||$smtp['username']===''){
-            throw new \RuntimeException('configuration_incomplete');
-        }
-        require_once __DIR__.'/vendor/phpmailer/src/Exception.php';
-        require_once __DIR__.'/vendor/phpmailer/src/SMTP.php';
-        require_once __DIR__.'/vendor/phpmailer/src/PHPMailer.php';
-        $mail=new PHPMailer(true);
-        $mail->isSMTP();$mail->Host=$smtp['host'];$mail->Port=$smtp['port'];
-        $mail->SMTPAuth=true;$mail->Username=$smtp['username'];$mail->Password=$smtp['password'];
-        $mail->SMTPSecure=PHPMailer::ENCRYPTION_SMTPS;$mail->SMTPDebug=0;$mail->Timeout=15;$mail->getSMTPInstance()->Timelimit=15;
-        $mail->CharSet='UTF-8';$mail->Encoding='base64';$mail->XMailer='';
-        $mail->setFrom('info@ma-designmarketing.dk','MA Design & Marketing');
-        $mail->addAddress('info@ma-designmarketing.dk');$mail->addReplyTo($data['email'],$data['navn']);
-        $message=self::message($data);$mail->Subject=$message['subject'];$mail->isHTML(true);$mail->Body=$message['html'];$mail->AltBody=$message['text'];
-        try{$mail->send();}
-        catch(\Throwable $error){
-            $details=$mail->getSMTPInstance()->getError();
-            error_log('[prisberegner] SMTP-kode '.(int)($details['smtp_code']??0));
-            throw $error;
-        }
-    }
 }

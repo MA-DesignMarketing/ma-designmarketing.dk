@@ -13,3 +13,6 @@ echo "Forbrugsadvarsler afsluttet: " . $completed . PHP_EOL;
 
 (new App\Services\MessageService())->flush();
 echo "Beskednotifikationer behandlet." . PHP_EOL;
+
+$deleted=(new App\Services\LeadService())->cleanup();
+echo "Automatisk slettede forespørgsler: ".$deleted.PHP_EOL;

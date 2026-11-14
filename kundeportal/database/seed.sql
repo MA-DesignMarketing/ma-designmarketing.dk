@@ -103,3 +103,13 @@ COMMIT;
 -- Kalenderfarver til de to fiktive testkunder.
 UPDATE companies SET color = '#A65D3B' WHERE id = 1;
 UPDATE companies SET color = '#577C68' WHERE id = 2;
+
+
+-- Fiktive forespørgsler, som kun indsættes i en tom testdatabase.
+INSERT INTO leads (id,source,company_name,contact_name,email,phone,profile,message,posts_per_month,stories_per_month,content_option,estimated_price,status,internal_note,consent_at,status_changed_at) VALUES
+(1,'social-media-management','Auralilja · forespørgsel','Laura','laura@example.test','11223344','@auralilja','Vi vil gerne have hjælp til en fast indholdsplan.',12,20,'maanedlig',10900,'new','',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+(2,'social-media-management','Lille Atelier · forespørgsel','Nanna','nanna@example.test','','www.example.test','Vi leverer selv billeder.',8,10,'selv',4600,'contacted','Har aftalt en indledende samtale.',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+(3,'social-media-management','Kystværk · forespørgsel','Jonas','jonas@example.test','22334455','','Afventer et tilbud på samarbejdet.',10,16,'tilkoeb',6450,'offer_sent','Tilbud er sendt.',UTC_TIMESTAMP(),UTC_TIMESTAMP());
+INSERT INTO lead_status_log (lead_id,status,changed_at) VALUES
+(1,'new',UTC_TIMESTAMP()),(2,'new',UTC_TIMESTAMP()-INTERVAL 1 DAY),(2,'contacted',UTC_TIMESTAMP()),
+(3,'new',UTC_TIMESTAMP()-INTERVAL 2 DAY),(3,'contacted',UTC_TIMESTAMP()-INTERVAL 1 DAY),(3,'offer_sent',UTC_TIMESTAMP());

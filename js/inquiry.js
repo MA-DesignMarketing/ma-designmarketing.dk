@@ -36,6 +36,7 @@
     if(!form.reportValidity())return;
     if(performance.now()-loadedAt<3000){show('Vent venligst et øjeblik, og prøv igen. Formularen kan sendes efter cirka tre sekunder.',true);return;}
     sending=true;button.disabled=true;button.textContent='Sender…';form.setAttribute('aria-busy','true');feedback.hidden=true;
+    let redirecting=false;
     try{
       const response=await fetch(form.dataset.inquiryEndpoint,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'},credentials:'same-origin'});
       const result=await response.json();
@@ -48,10 +49,9 @@
         }
         show((result.message||failure)+(result.errors?.vist_pris?' '+result.errors.vist_pris:''),true);return;
       }
-      contact.forEach(key=>{form.elements.namedItem(key).value='';});
-      form.elements.samtykke.checked=false;form.elements.website.value='';
-      show(result.message||'Tak! Din forespørgsel er sendt. Jeg vender tilbage hurtigst muligt.');
+      window.location.assign('social-media-management.php?sendt=1#beregner');
+      redirecting=true;
     }catch{show(failure,true);}
-    finally{sending=false;button.disabled=false;button.textContent='Send forespørgsel';form.removeAttribute('aria-busy');}
+    finally{if(!redirecting){sending=false;button.disabled=false;button.textContent='Send forespørgsel';form.removeAttribute('aria-busy');}}
   });
 })();

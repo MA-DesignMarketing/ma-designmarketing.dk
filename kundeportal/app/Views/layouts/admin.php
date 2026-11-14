@@ -11,6 +11,7 @@ $currentPath = (new App\Core\Request())->path(); ?>
     <nav id="portal-menu" class="portal-menu" aria-label="Hovedmenu">
       <a href="<?= e(url('/admin')) ?>" <?= $currentPath === '/admin' ? 'aria-current="page"' : '' ?>>Overblik</a>
       <a href="<?= e(url('/admin/kunder')) ?>" <?= str_starts_with($currentPath, '/admin/kunder') ? 'aria-current="page"' : '' ?>>Kunder</a>
+      <a href="<?= e(url('/admin/forespoergsler')) ?>" <?= str_starts_with($currentPath,'/admin/forespoergsler')?'aria-current="page"':'' ?>>Forespørgsler <?php if(($leadNewCount??0)>0): ?><span class="menu-badge" aria-hidden="true"><?= e($leadNewCount) ?></span><span class="visually-hidden"> <?= e($leadNewCount) ?> <?= $leadNewCount===1?'ny forespørgsel':'nye forespørgsler' ?></span><?php endif; ?></a>
       <a href="<?= e(url('/admin/beskeder')) ?>" <?= str_starts_with($currentPath, '/admin/beskeder') ? 'aria-current="page"' : '' ?>>Beskeder <?php if($menuUnread>0): ?><span class="menu-badge" aria-hidden="true"><?= e($menuUnread) ?></span><span class="visually-hidden"> <?= e($menuUnread) ?> <?= $menuUnread===1?'ulæst besked':'ulæste beskeder' ?></span><?php endif; ?></a>
       <a href="<?= e(url('/konto')) ?>" <?= $currentPath === '/konto' ? 'aria-current="page"' : '' ?>>Din konto</a>
       <form action="<?= e(url('/logout')) ?>" method="post"><?= csrf_field() ?><button class="nav-logout" type="submit">Log ud</button></form>

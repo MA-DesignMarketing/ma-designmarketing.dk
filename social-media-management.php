@@ -6,14 +6,15 @@ $v = [
     'opslag'=>2,'stories'=>2,'shoot'=>'selv',
     'navn'=>'','virksomhed'=>'','email'=>'','telefon'=>'','profil'=>'','besked'=>'','samtykke'=>false,
 ];
-$sendt=(bool)($_SESSION['inquiry_sent']??false);
-unset($_SESSION['inquiry_sent']);
+// URL-flaget kræver en bekræftet afsendelse i sessionen; det bevares ved genindlæsning.
+$sendt=($_SERVER['REQUEST_METHOD']??'GET')==='GET'&&($_GET['sendt']??'')==='1'&&($_SESSION['inquiry_sent']??false)===true;
+if(!$sendt){unset($_SESSION['inquiry_sent']);}
 $fejl=[];
-// Samme SMTP-afsendelse ved almindelig POST, hvis JavaScript ikke er tilgængeligt.
+// Samme afsendelse ved almindelig POST, hvis JavaScript ikke er tilgængeligt.
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     if((int)($_SERVER['CONTENT_LENGTH']??0)>65536||$_FILES){$result=['message'=>'Formularen er for stor. Forkort din besked, eller skriv til info@ma-designmarketing.dk.'];}
     else{[$status,$result]=Website\Inquiry::submit($_POST);}
-    if($result['success']??false){$_SESSION['inquiry_sent']=true;header('Location: social-media-management.php#beregner',true,303);exit;}
+    if($result['success']??false){$_SESSION['inquiry_sent']=true;header('Location: social-media-management.php?sendt=1#beregner',true,303);exit;}
     [$submitted]=Website\Inquiry::validate($_POST);
     $v=array_replace($v,array_intersect_key($submitted,$v));
     $fejl=$result['errors']??[];
@@ -89,8 +90,8 @@ $startPris = beregnPris($v['opslag'], $v['stories'], $v['shoot'], $opslagValg, $
 
 <?php if ($sendt): ?>
       <div class="success" role="status">
-        <h2>Tak, din forespørgsel er sendt</h2>
-        <p>Jeg vender tilbage inden for 1–2 hverdage med et forslag, der passer til jeres behov.</p>
+        <h2>Tak for din forespørgsel</h2>
+        <p>Jeg har modtaget den, og du hører fra mig hurtigst muligt.</p>
         <a href="./" class="btn btn-primary">Tilbage til forsiden</a>
       </div>
 <?php else: ?>

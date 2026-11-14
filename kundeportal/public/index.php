@@ -13,6 +13,8 @@ $overlayRoute = preg_match(
     $request->path()
 );
 App\Core\SecurityHeaders::send((bool)$overlayRoute && App\Services\PostOverlay::active($request));
+// Dette ene server-til-server-endpoint bruger shared secret, aldrig browserens login/CSRF.
+if($request->path()==='/api/forespoergsel'){(new App\Controllers\Api\LeadController())->handle($request);}
 Session::start();
 (new CheckRequestSize())->handle($request);
 (new VerifyCsrf())->handle($request);

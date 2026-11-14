@@ -22,6 +22,7 @@ try{
     $status=503;$result=['success'=>false,'message'=>'Din forespørgsel kunne ikke sendes lige nu. Prøv igen, eller skriv til info@ma-designmarketing.dk.'];
     error_log('[prisberegner] endpoint_error '.get_class($error));
 }
+if(($result['success']??false)===true){$_SESSION['inquiry_sent']=true;}
 http_response_code($status);
 if($status===429){header('Retry-After: '.(int)($result['retry_after']??Website\RequestSecurity::RATE_WINDOW));}
 echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);

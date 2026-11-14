@@ -15,6 +15,7 @@ declare(strict_types=1);
 <script src="<?= e(url('/assets/js/app.js')) ?>" defer></script>
 <script src="<?= e(url('/assets/js/content-plan.js')) ?>" defer></script>
 <script src="<?= e(url('/assets/js/dashboard.js')) ?>" defer></script>
+<script src="<?= e(url('/assets/js/leads.js')) ?>" defer></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Gå til indhold</a>

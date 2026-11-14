@@ -16,26 +16,33 @@ final class CompaniesController extends AdminController
 
     public function create(Request $request): void
     {
-        $state = FormState::pull('company:new', [
+        $lead=$request->query('lead_id')!==''?$this->leadForCreation($request->query('lead_id')):null;
+        $defaults=[
             'color'=>\App\Services\CompanyColor::suggested(count((new Company())->all())),
             'contact_name'=>'','contact_phone'=>'','internal_note'=>'','name' => '', 'cvr' => '', 'contact_email' => '', 'active' => 1,
             'approval_enabled' => 1, 'auto_approve_hours' => '48', 'modules' => ['agreement', 'contact'],
-        ]);
+        ];
+        if($lead){$defaults=array_replace($defaults,['lead_id'=>(string)$lead['id'],'name'=>$lead['company_name'],'contact_name'=>$lead['contact_name'],'contact_email'=>$lead['email'],'contact_phone'=>$lead['phone']]);}
+        $state=FormState::pull('company:new'.($lead?':'.$lead['id']:''),$defaults);
         $this->render('companies/create', $state + ['title' => 'Opret kunde']);
     }
 
     public function store(Request $request): void
     {
+        $lead=$request->input('lead_id')!==''?$this->leadForCreation($request->input('lead_id')):null;
+        $formKey='company:new'.($lead?':'.$lead['id']:'');
+        $createPath='/admin/kunder/ny'.($lead?'?lead_id='.$lead['id']:'');
         $values = AdminValidation::companyInput($request);
+        if($lead){$values['lead_id']=(string)$lead['id'];}
         $modules = $request->inputArray('modules');
         $errors = AdminValidation::company($values) + AdminValidation::modules($modules);
         $values['modules'] = array_values(array_filter($modules, 'is_string'));
         if ($errors) {
-            FormState::save('company:new', $values, $errors);
-            Response::redirect('/admin/kunder/ny');
+            FormState::save($formKey, $values, $errors);
+            Response::redirect($createPath);
         }
         try{$id=(new \App\Services\CompanyService())->save($values,null,$request->uploads('contract'));}
-        catch(\DomainException $error){FormState::save('company:new',$values,[$error->getMessage()]);Response::redirect('/admin/kunder/ny');}
+        catch(\DomainException $error){FormState::save($formKey,$values,[$error->getMessage()]);Response::redirect($createPath);}
         Session::flash('Kunden er oprettet. Du kan nu oprette kundens brugere.');
         Response::redirect('/admin/kunder/' . $id . '/brugere');
     }
@@ -60,4 +67,12 @@ final class CompaniesController extends AdminController
         }
         Response::redirect('/admin/kunder/' . $company['id']);
     }
+    private function leadForCreation(string $id): array
+    {
+        $lead=ctype_digit($id)&&strlen($id)<=18?(new \App\Models\Lead())->find((int)$id):null;
+        if(!$lead){Response::error(404);}
+        if($lead['company_id']!==null){Response::redirect('/admin/kunder/'.$lead['company_id']);}
+        return $lead;
+    }
+
 }
