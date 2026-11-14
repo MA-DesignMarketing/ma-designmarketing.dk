@@ -23,8 +23,10 @@ final class CompaniesController extends AdminController
             'approval_enabled' => 1, 'auto_approve_hours' => '48', 'modules' => ['agreement', 'contact'],
         ];
         if($lead){$defaults=array_replace($defaults,['lead_id'=>(string)$lead['id'],'name'=>$lead['company_name'],'contact_name'=>$lead['contact_name'],'contact_email'=>$lead['email'],'contact_phone'=>$lead['phone']]);}
+        $suggestedMeter=$lead&&$lead['service']==='grafisk-design'?['hours'=>json_decode($lead['details'],true,512,JSON_THROW_ON_ERROR)['hours'],'rate'=>(float)$lead['estimated_price']/json_decode($lead['details'],true,512,JSON_THROW_ON_ERROR)['hours']]:null;
+        if($suggestedMeter){$defaults['create_lead_meter']='1';}
         $state=FormState::pull('company:new'.($lead?':'.$lead['id']:''),$defaults);
-        $this->render('companies/create', $state + ['title' => 'Opret kunde']);
+        $this->render('companies/create', $state + ['title' => 'Opret kunde','suggestedMeter'=>$suggestedMeter]);
     }
 
     public function store(Request $request): void
@@ -33,7 +35,7 @@ final class CompaniesController extends AdminController
         $formKey='company:new'.($lead?':'.$lead['id']:'');
         $createPath='/admin/kunder/ny'.($lead?'?lead_id='.$lead['id']:'');
         $values = AdminValidation::companyInput($request);
-        if($lead){$values['lead_id']=(string)$lead['id'];}
+        if($lead){$values['lead_id']=(string)$lead['id'];$values['create_lead_meter']=$request->input('create_lead_meter')==='1'?'1':'0';}
         $modules = $request->inputArray('modules');
         $errors = AdminValidation::company($values) + AdminValidation::modules($modules);
         $values['modules'] = array_values(array_filter($modules, 'is_string'));

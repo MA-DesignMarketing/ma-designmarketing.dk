@@ -586,3 +586,14 @@ Test desuden i browseren med separate admin- og kundesessioner:
 - Log ind som kunde: forsøg GET/POST på `/admin/kunder/1/brand/visual` med gyldigt kunde-CSRF-token; serveren skal afvise. Admin-POST uden CSRF skal afvises. En brandfil tilhørende en anden kunde skal give 404. Gentag redigeringsforsøget i “Se som kunde”.
 
 **Andre kundesiders bredde (ikke ændret):** Alle bruger den fælles `.portal-main` i `app.css` med max-width 1360 px og op til 80 px indvendig luft. `.card` har max-width 800 px; det bruges på Overblik, Din aftale og Analyse (kort i grids bliver smallere). Content bruger også fællescontaineren med sine egne mappe-/shootgrids. Contentplanen har allerede sin egen `.portal-main:has(.contentplan-split)`-regel med ubegrænset max-width og 24 px sideluft. Der blev ikke fundet en fælles 620 px-regel for disse kundesider. Kun Brand-siden får nu `.brand-main`: op til 1440 px indhold plus 48 px sideluft og fuldbredde sektionskort.
+
+
+## Tre services i Forespørgsler · migration 013
+
+Endpointet accepterer nu `service` (`social-media`, `content-creation`, `grafisk-design`) og et objekt `details`. Social Media bruger `posts_per_month`, `stories_per_month`, `content_option`; Content Creation bruger `hours` og `postal_code`; Grafisk design bruger `hours`. Det tidligere Social Media-payload accepteres fortsat som overgang. Samme shared secret, validering, idempotens og rate limiting gælder. Indsendte prisfelter ignoreres; portalen beregner ud fra `config/priser.php` (evt. `calculator_pricing` i config) og sin lokale `database/data/postnumre.json`.
+
+Migration `database/migrations/013_multi_service_inquiries.sql` køres én gang efter 012, efter backup. Den flytter gamle servicevalg til JSON uden at ændre totaler eller ændringstidspunkter. Den lokale database er allerede migreret. På nye testinstallationer bruges opdateret schema og seed i en tom database. Seed har nu én forespørgsel af hver type. Importér ikke seed oven i eksisterende data.
+
+Admin har servicekolonne/filter og detaljer for den valgte service. Content Creation viser transport og påmindelse om bro-/færgeafgift. Opret som kunde fra klippekort viser en valgfri måler med navn Timer, perioden indtil opbrugt og antal/timepris fra den gemte forespørgsel. Kundeadgang, CSRF og læsevisning er fortsat uændret.
+
+Se [hjemmesidens README](../README.md#tre-beregnere--migration-013) for migrationskommandoer, upload, postnummerkilde, prisopsætning, lokal test og testliste. Priser og postnummerfil findes i begge projekter, så hver installation virker selvstændigt; hold spejlene ens.

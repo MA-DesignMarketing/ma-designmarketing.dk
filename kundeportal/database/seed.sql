@@ -106,10 +106,10 @@ UPDATE companies SET color = '#577C68' WHERE id = 2;
 
 
 -- Fiktive forespørgsler, som kun indsættes i en tom testdatabase.
-INSERT INTO leads (id,source,company_name,contact_name,email,phone,profile,message,posts_per_month,stories_per_month,content_option,estimated_price,status,internal_note,consent_at,status_changed_at) VALUES
-(1,'social-media-management','Auralilja · forespørgsel','Laura','laura@example.test','11223344','@auralilja','Vi vil gerne have hjælp til en fast indholdsplan.',12,20,'maanedlig',10900,'new','',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
-(2,'social-media-management','Lille Atelier · forespørgsel','Nanna','nanna@example.test','','www.example.test','Vi leverer selv billeder.',8,10,'selv',4600,'contacted','Har aftalt en indledende samtale.',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
-(3,'social-media-management','Kystværk · forespørgsel','Jonas','jonas@example.test','22334455','','Afventer et tilbud på samarbejdet.',10,16,'tilkoeb',6450,'offer_sent','Tilbud er sendt.',UTC_TIMESTAMP(),UTC_TIMESTAMP());
+INSERT INTO leads (id,source,service,company_name,contact_name,email,phone,profile,message,details,estimated_price,transport_price,transport_km,postal_code,status,internal_note,consent_at,status_changed_at) VALUES
+(1,'prisberegner','social-media','Auralilja · forespørgsel','Laura','laura@example.test','11223344','@auralilja','Vi vil gerne have hjælp til en fast indholdsplan.',JSON_OBJECT('posts_per_month',12,'stories_per_month',20,'content_option','maanedlig'),10900,NULL,NULL,NULL,'new','',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+(2,'prisberegner','grafisk-design','Lille Atelier · forespørgsel','Nanna','nanna@example.test','','www.example.test','Vi ønsker et klippekort på 10 timer.',JSON_OBJECT('hours',10),5800,NULL,NULL,NULL,'contacted','Har aftalt en indledende samtale.',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+(3,'prisberegner','content-creation','Kystværk · forespørgsel','Jonas','jonas@example.test','22334455','','Vi ønsker et shoot på 3 timer i Køge.',JSON_OBJECT('hours',3,'postal_code','4600'),6000,500,31,'4600','offer_sent','Husk at bekræfte transporten i tilbuddet.',UTC_TIMESTAMP(),UTC_TIMESTAMP());
 INSERT INTO lead_status_log (lead_id,status,changed_at) VALUES
 (1,'new',UTC_TIMESTAMP()),(2,'new',UTC_TIMESTAMP()-INTERVAL 1 DAY),(2,'contacted',UTC_TIMESTAMP()),
 (3,'new',UTC_TIMESTAMP()-INTERVAL 2 DAY),(3,'contacted',UTC_TIMESTAMP()-INTERVAL 1 DAY),(3,'offer_sent',UTC_TIMESTAMP());

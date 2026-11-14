@@ -11,8 +11,9 @@ final class LeadsController extends AdminController
     {
         $status=$request->query('status');
         if($status!==''&&!isset(Lead::STATUSES[$status])){Response::error(404);}
+        $service=$request->query('service');if($service!==''&&!isset(\App\Services\InquiryPricing::SERVICES[$service])){Response::error(404);}
         $model=new Lead();
-        $this->render('leads/index',['title'=>'Forespørgsler','leads'=>$model->all(),'counts'=>$model->counts(),'selectedStatus'=>$status]);
+        $this->render('leads/index',['title'=>'Forespørgsler','leads'=>$model->all(),'counts'=>$model->counts(),'selectedStatus'=>$status,'selectedService'=>$service]);
     }
     public function show(Request $request,string $id): void
     {

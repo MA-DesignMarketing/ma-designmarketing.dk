@@ -26,18 +26,32 @@ final class Inquiry
         if($data['navn']===''){$errors['navn']='Skriv dit navn.';}
         if($data['virksomhed']===''){$errors['virksomhed']='Skriv navnet på din virksomhed.';}
         if(!filter_var($data['email'],FILTER_VALIDATE_EMAIL)){$errors['email']='Skriv en gyldig mailadresse, fx navn@firma.dk.';}
-        foreach(['opslag'=>$opslagValg,'stories'=>$storyValg] as $key=>$options){
-            $raw=$input[$key]??null;
-            if(!is_string($raw)||!preg_match('/^(0|[1-9][0-9]?)$/D',$raw)||!array_key_exists((int)$raw,$options)){$errors[$key]='Vælg et gyldigt heltal med beregnerens skyder.';$data[$key]=2;}
-            else{$data[$key]=(int)$raw;}
+        $data['service']=is_string($input['service']??null)?$input['service']:'social-media';
+        if(!isset(Pricing::SERVICES[$data['service']])){$errors['service']='Vælg en service fra listen.';$data['service']='social-media';}
+        $data['opslag']=2;$data['stories']=2;$data['shoot']='selv';
+        $data['shoot_hours']='2';$data['design_hours']='5';$data['postal_code']=is_string($input['postal_code']??null)?trim($input['postal_code']):'';
+        $choices=[];
+        if($data['service']==='social-media'){
+            foreach(['opslag'=>$opslagValg,'stories'=>$storyValg] as $key=>$options){
+                $raw=$input[$key]??null;
+                if(!is_string($raw)||!preg_match('/^(0|[1-9][0-9]?)$/D',$raw)||!array_key_exists((int)$raw,$options)){$errors[$key]='Vælg et gyldigt heltal med beregnerens skyder.';}
+                else{$data[$key]=(int)$raw;}
+            }
+            $data['shoot']=is_string($input['shoot']??null)?$input['shoot']:'';
+            if(!array_key_exists($data['shoot'],$shootValg)){$errors['shoot']='Vælg, hvordan billeder og video leveres.';$data['shoot']='selv';}
+            $choices=['posts_per_month'=>$opslagValg[$data['opslag']],'stories_per_month'=>$storyValg[$data['stories']],'content_option'=>$data['shoot']];
+        }else{
+            $key=$data['service']==='content-creation'?'shoot_hours':'design_hours';$raw=$input[$key]??null;
+            $data[$key]=is_string($raw)?$raw:'';
+            $hours=is_string($raw)&&preg_match('/^[0-9]{1,2}$/D',$raw)?(int)$raw:null;
+            $choices=['hours'=>$hours];if($data['service']==='content-creation'){$choices['postal_code']=$data['postal_code'];}
         }
-        $data['shoot']=is_string($input['shoot']??null)?$input['shoot']:'';
-        if(!array_key_exists($data['shoot'],$shootValg)){$errors['shoot']='Vælg, hvordan billeder og video leveres.';$data['shoot']='selv';}
+        try{$quote=Pricing::estimate($data['service'],$choices);$data=array_replace($data,$quote);$data['postal_code']=$quote['postal_code']??'';$data['pris']=$quote['estimated_price'];}
+        catch(\DomainException $error){$field=$data['service']==='content-creation'&&isset(Pricing::config()['content-creation'][$choices['hours']??0])?'postal_code':($data['service']==='content-creation'?'shoot_hours':'design_hours');$errors[$field]=$error->getMessage();$data['pris']=0;}
         $data['samtykke']=in_array($input['samtykke']??null,['on','1'],true);
         if(!$data['samtykke']){$errors['samtykke']='Sæt flueben, så jeg må kontakte dig om din forespørgsel.';}
-        $data['pris']=\beregnPris($data['opslag'],$data['stories'],$data['shoot'],$opslagValg,$storyValg,$shootValg,$prisOpslag,$prisStory);
         $shown=$input['vist_pris']??null;
-        if(!is_string($shown)||!preg_match('/^[0-9]{1,6}$/D',$shown)||(int)$shown!==$data['pris']){$errors['vist_pris']='Prisen er ændret. Kontrollér beregnerens valg og pris, og prøv igen.';}
+        if(!isset($errors['postal_code'])&&(!is_string($shown)||!preg_match('/^[0-9]{1,6}$/D',$shown)||(int)$shown!==$data['pris'])){$errors['vist_pris']='Prisen er ændret. Kontrollér beregnerens valg og pris, og prøv igen.';}
         return [$data,$errors];
     }
 
@@ -49,20 +63,17 @@ final class Inquiry
             'Navn'=>$data['navn'],'Virksomhed'=>$data['virksomhed'],'E-mail'=>$data['email'],
             'Telefon'=>$data['telefon']?:'Ikke oplyst','Hjemmeside eller Instagram-profil'=>$data['profil']?:'Ikke oplyst',
             'Besked'=>$data['besked']?:'Ingen besked',
-            'Opslag pr. måned'=>(string)$opslagValg[$data['opslag']],
-            'Stories pr. måned'=>(string)$storyValg[$data['stories']],
-            'Billeder og video'=>$shootValg[$data['shoot']]['label'],
-            'Vejledende pris vist til kunden'=>\kr($data['pris']).' pr. måned ekskl. moms',
             'Tidspunkt for afsendelse'=>$now->format('d.m.Y \k\l. H:i:s T'),
         ];
-        if($data['shoot']==='tilkoeb'){$rows['Bemærkning']='Shoots efter behov aftales og prissættes separat.';}
+        $rows+=Pricing::rows($data);
+        $rows['Vejledende pris vist til kunden']=$rows['Estimeret pris ekskl. moms'];unset($rows['Estimeret pris ekskl. moms']);
         $html='<!doctype html><html lang="da"><meta charset="UTF-8"><body style="font-family:Montserrat,Arial,sans-serif;color:#332620;background:#FFF8F3;padding:24px"><h1 style="font-family:Georgia,serif;font-weight:400">Ny forespørgsel fra prisberegneren</h1><table style="border-collapse:collapse;background:white;width:100%;max-width:760px">';
         $plain="Ny forespørgsel fra prisberegneren\n\n";
-        foreach($rows as $label=>$value){
+        foreach($rows as $label=>$value){$value=(string)$value;
             $html.='<tr><th scope="row" style="text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #FEA77A">'.\e($label).'</th><td style="padding:12px;border-bottom:1px solid #FEA77A">'.nl2br(\e($value),false).'</td></tr>';
             $plain.=$label.': '.$value."\n\n";
         }
-        return ['subject'=>'Ny forespørgsel fra prisberegneren – '.$data['navn'],'html'=>$html.'</table></body></html>','text'=>$plain];
+        return ['subject'=>'Ny forespørgsel: '.Pricing::SERVICES[$data['service']].' – '.$data['virksomhed'].' – ca. '.number_format($data['pris'],0,',','.').' kr.','html'=>$html.'</table></body></html>','text'=>$plain];
     }
 
     public static function submit(array $input): array

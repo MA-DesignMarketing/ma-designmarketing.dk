@@ -20,7 +20,14 @@ final class CompanyService
             else{$old=(new Company())->find($id,true);if(!$old){throw new \DomainException('Kunden findes ikke.');}(new Company())->update($id,$data);}
             $uploaded=(new PrivateAssetService())->receive($id,$contract,'contract',$paths);
             if($uploaded){$q=$db->prepare('UPDATE companies SET contract_stored_name=:stored,contract_original_name=:original,contract_size=:size WHERE id=:id');$q->execute(['stored'=>$uploaded['stored_name'],'original'=>$uploaded['original_name'],'size'=>$uploaded['size'],'id'=>$id]);}
-            if($lead){(new LeadService())->linkCompany($lead,$id);}
+            if($lead){
+                if($lead['service']==='grafisk-design'&&($data['create_lead_meter']??'')==='1'){
+                    $details=json_decode($lead['details'],true,512,JSON_THROW_ON_ERROR);$hours=$details['hours']??0;
+                    if(!is_int($hours)||$hours<=0){throw new \DomainException('Forespørgslen har ikke et gyldigt klippekort.');}
+                    (new \App\Models\Meter())->save($id,['name'=>'Timer','unit'=>'timer','quantity'=>$hours,'period'=>'until_used','rate'=>round((float)$lead['estimated_price']/$hours,2),'source'=>'manual','warn_percent'=>80,'sort_order'=>0,'active'=>1]);
+                }
+                (new LeadService())->linkCompany($lead,$id);
+            }
             $db->commit();
         }catch(\Throwable $error){$safe=false;try{if($db->inTransaction()){$db->rollBack();$safe=true;}}catch(\Throwable){}if($safe){foreach($paths as $path){if(is_file($path)){unlink($path);}}}throw $error;}
         if($uploaded&&$old){PrivateAssetService::remove($id,$old['contract_stored_name']);}return $id;

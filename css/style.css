@@ -340,3 +340,17 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
 .quotes .quote-stars { color: var(--peach); font-size: 1.25rem; letter-spacing: 0.16em; margin-bottom: 1rem; line-height: 1; }
 
 .quotes .quote-service { display: block; margin-top: 0.5rem; font-family: var(--sans); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+
+/* Tre beregnere deler kontaktformular og prisboks. */
+.calculator-services { background: #FFF8F3; display: flex; gap: 6px; flex-wrap: wrap; padding: 6px; border: 1px solid var(--brown); border-radius: 28px; margin-bottom: 2rem; width: fit-content; }
+.calculator-services a { border-radius: 24px; padding: 12px 18px; text-decoration: none; font-size: .85rem; font-weight: 700; color: var(--brown); }
+.calculator-services a[aria-pressed=true] { background: #332620; color: #FFFFFF; }
+.calculator-panel { border: 0; margin: 0; padding: 0; min-width: 0; }
+.calculator-panel[hidden] { display: none; }
+.calculator-panel-title { font: 400 1.8rem var(--serif); margin-bottom: 24px; }
+.summary-vat { font-size: .8rem; margin: -12px 0 24px; }
+.calc-summary .summary-lines li { gap: 16px; }
+.calc-summary .summary-lines li > :last-child { text-align: right; flex-shrink: 0; }
+@media(max-width:600px) { .calculator-services { width: 100%; border-radius: 20px; } .calculator-services a { flex: 1 1 100%; text-align: center; } }
+
+@media(max-width:600px) { .calculator-panel .control-head { gap: 12px; flex-wrap: wrap; } }

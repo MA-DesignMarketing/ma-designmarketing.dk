@@ -8,7 +8,7 @@ return [
     ],
     'base_url' => 'https://kundeportal.ma-designmarketing.dk',
     'lead_api_secret' => '', // Samme lange, tilfældige nøgle som hjemmesidens config.
-    'lead_pricing' => ['post'=>325,'story'=>200,'monthly_shoot'=>3000],
+    'calculator_pricing' => require __DIR__.'/priser.php',
     'lead_retention_months' => 12,
     'mail_transport' => 'mail', // 'log' lokalt: ingen mails sendes.
     'mail_from' => 'info@ma-designmarketing.dk',

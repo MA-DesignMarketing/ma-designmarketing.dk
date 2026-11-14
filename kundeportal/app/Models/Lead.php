@@ -33,8 +33,10 @@ final class Lead
     }
     public function create(array $data): int
     {
-        $q=Database::connection()->prepare("INSERT INTO leads(source,source_request_id,company_name,contact_name,email,phone,profile,message,posts_per_month,stories_per_month,content_option,estimated_price,internal_note,consent_at) VALUES(:source,:source_request_id,:company_name,:contact_name,:email,:phone,:profile,:message,:posts_per_month,:stories_per_month,:content_option,:estimated_price,'',:consent_at)");
-        $q->execute(array_intersect_key($data,array_flip(['source','source_request_id','company_name','contact_name','email','phone','profile','message','posts_per_month','stories_per_month','content_option','estimated_price','consent_at'])));
+        $fields=['source','source_request_id','company_name','contact_name','email','phone','profile','message','service','details','estimated_price','transport_price','transport_km','postal_code','consent_at'];
+        $values=array_intersect_key($data,array_flip($fields));$values['details']=json_encode($values['details'],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+        $q=Database::connection()->prepare("INSERT INTO leads (".implode(',',$fields).",internal_note) VALUES (:".implode(',:',$fields).",'')");
+        $q->execute($values);
         return (int)Database::connection()->lastInsertId();
     }
     public function update(int $id,string $status,string $note,bool $statusChanged,?int $companyId=null): void

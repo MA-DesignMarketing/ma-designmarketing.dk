@@ -14,9 +14,10 @@ final class LeadService
             $requests=array_values(array_filter($limiter->lock(),static fn(array $r):bool=>$r['time']>$now-86400));
             $leads=new Lead();$existing=$leads->byRequest($data['source_request_id']);
             if($existing){
-                foreach(['source','company_name','contact_name','email','phone','profile','message','posts_per_month','stories_per_month','content_option'] as $key){
+                foreach(['source','company_name','contact_name','email','phone','profile','message','service'] as $key){
                     if((string)$existing[$key] !== (string)$data[$key]){throw new \DomainException('Indsendelses-id er allerede brugt.');}
                 }
+                if(json_decode($existing['details'],true,512,JSON_THROW_ON_ERROR)!==$data['details']){throw new \DomainException('Indsendelses-id er allerede brugt.');}
                 $db->commit();return ['id'=>(int)$existing['id'],'duplicate'=>true];
             }
             $emailHash=hash_hmac('sha256',$data['email'],(string)Config::get('lead_api_secret'));
@@ -37,10 +38,10 @@ final class LeadService
     private function notify(int $id,array $data): void
     {
         $body="Ny forespørgsel fra prisberegneren\n\n";
-        $rows=['Navn'=>$data['contact_name'],'Virksomhed'=>$data['company_name'],'Mail'=>$data['email'],'Telefon'=>$data['phone']?:'Ikke oplyst','Hjemmeside/profil'=>$data['profile']?:'Ikke oplyst','Opslag pr. måned'=>$data['posts_per_month'],'Stories pr. måned'=>$data['stories_per_month'],'Content'=>Lead::CONTENT[$data['content_option']],'Estimeret pris ekskl. moms'=>kr((int)$data['estimated_price']).' pr. måned','Besked'=>$data['message']?:'Ingen besked','Samtykke modtaget'=>local_datetime($data['consent_at'])];
+        $rows=['Navn'=>$data['contact_name'],'Virksomhed'=>$data['company_name'],'Mail'=>$data['email'],'Telefon'=>$data['phone']?:'Ikke oplyst','Hjemmeside/profil'=>$data['profile']?:'Ikke oplyst']+InquiryPricing::rows($data)+['Besked'=>$data['message']?:'Ingen besked','Samtykke modtaget'=>local_datetime($data['consent_at'])];
         foreach($rows as $label=>$value){$body.=$label.': '.$value."\n\n";}
         $body.='Se forespørgslen: '.url('/admin/forespoergsler/'.$id)."\n";
-        $subject='Ny forespørgsel: '.$data['company_name'].' – ca. '.money_number($data['estimated_price']).' kr./md.';
+        $subject='Ny forespørgsel: '.InquiryPricing::SERVICES[$data['service']].' – '.$data['company_name'].' – ca. '.money_number($data['estimated_price']).' kr.';
         if(!(new Mailer())->send((string)Config::get('admin_email','info@ma-designmarketing.dk'),$subject,$body,$data['email'])){error_log('[leads] Notifikation kunne ikke sendes for id '.$id.'.');}
     }
 

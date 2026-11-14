@@ -29,10 +29,11 @@
     const email=form.elements.email;
     if(!email.value.trim()||email.validity.typeMismatch)email.setCustomValidity('Skriv en gyldig mailadresse, fx navn@firma.dk.');
     form.elements.samtykke.setCustomValidity(form.elements.samtykke.checked?'':'Sæt flueben, så jeg må kontakte dig om din forespørgsel.');
-    for(const key of ['opslag','stories']){
-      const field=form.elements.namedItem(key),n=Number(field.value);field.setCustomValidity(Number.isInteger(n)&&n>=Number(field.min)&&n<=Number(field.max)?'':'Vælg et gyldigt antal med skyderen.');
+    for(const key of ['opslag','stories','shoot_hours','design_hours']){
+      const field=form.elements.namedItem(key);if(field.matches(':disabled'))continue;const n=Number(field.value);field.setCustomValidity(Number.isInteger(n)&&n>=Number(field.min)&&n<=Number(field.max)?'':'Vælg et gyldigt antal med skyderen.');
     }
-    form.querySelector('[name=shoot]').setCustomValidity(form.querySelector('[name=shoot]:checked')?'':'Vælg, hvordan billeder og video leveres.');
+    const shoot=form.querySelector('[name=shoot]');if(!shoot.matches(':disabled'))shoot.setCustomValidity(form.querySelector('[name=shoot]:checked')?'':'Vælg, hvordan billeder og video leveres.');
+    form.dispatchEvent(new Event('calculator:validate'));
     if(!form.reportValidity())return;
     if(performance.now()-loadedAt<3000){show('Vent venligst et øjeblik, og prøv igen. Formularen kan sendes efter cirka tre sekunder.',true);return;}
     sending=true;button.disabled=true;button.textContent='Sender…';form.setAttribute('aria-busy','true');feedback.hidden=true;
@@ -49,7 +50,7 @@
         }
         show((result.message||failure)+(result.errors?.vist_pris?' '+result.errors.vist_pris:''),true);return;
       }
-      window.location.assign('social-media-management.php?sendt=1#beregner');
+      window.location.assign('prisberegner.php?service='+encodeURIComponent(form.elements.service.value)+'&sendt=1#beregner');
       redirecting=true;
     }catch{show(failure,true);}
     finally{if(!redirecting){sending=false;button.disabled=false;button.textContent='Send forespørgsel';form.removeAttribute('aria-busy');}}

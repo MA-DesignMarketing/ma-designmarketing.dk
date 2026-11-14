@@ -21,7 +21,7 @@ final class PortalClient
             ||!in_array($url['scheme']??'', ['http','https'],true)
             ||($url['scheme']==='http'&&!in_array($url['host'],['localhost','127.0.0.1','[::1]'],true))
             ||!is_string($secret)||strlen($secret)<32||strpbrk($secret,"\r\n")!==false){throw new \RuntimeException('portal_config_invalid');}
-        $payload=['source'=>'social-media-management','company_name'=>$data['virksomhed'],'contact_name'=>$data['navn'],'email'=>$data['email'],'phone'=>$data['telefon'],'profile'=>$data['profil'],'message'=>$data['besked'],'posts_per_month'=>$opslagValg[$data['opslag']],'stories_per_month'=>$storyValg[$data['stories']],'content_option'=>$data['shoot'],'consent'=>$data['samtykke']];
+        $payload=['source'=>'prisberegner','service'=>$data['service'],'company_name'=>$data['virksomhed'],'contact_name'=>$data['navn'],'email'=>$data['email'],'phone'=>$data['telefon'],'profile'=>$data['profil'],'message'=>$data['besked'],'details'=>$data['details'],'consent'=>$data['samtykke']];
         // Samme indsendelse kan gentages sikkert efter et afbrudt HTTP-svar.
         $payload['request_id']=hash_hmac('sha256',$formId.json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),$secret);
         $curl=curl_init(rtrim($config['portal_url'],'/').'/api/forespoergsel');

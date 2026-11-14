@@ -16,7 +16,7 @@ foreach(['navn','email','opslag','stories','shoot','besked'] as $key){[$d,$e]=In
 $mail=Inquiry::message($data,new DateTimeImmutable('2026-11-12 12:00:00 UTC'));
 verifyInquiry(!str_contains($mail['html'],'<script>')&&str_contains($mail['html'],'&lt;script&gt;')&&str_contains($mail['html'],'&lt;b&gt;A&amp;B&lt;/b&gt;'),'HTML escapes alt brugerinput');
 verifyInquiry(str_contains($mail['text'],'<script>')&&str_contains($mail['text'],'7.900 kr.')&&str_contains($mail['html'],'Vejledende pris vist til kunden'),'Tekstalternativ og vist pris');
-verifyInquiry($mail['subject']==='Ny forespørgsel fra prisberegneren – Ægir & Emma'&&str_contains($mail['text'],'13:00:00 CET'),'Dansk emne og lokal tid');
+verifyInquiry($mail['subject']==='Ny forespørgsel: Social Media Management – <b>A&B</b> – ca. 7.900 kr.'&&str_contains($mail['text'],'13:00:00 CET'),'Dansk emne og lokal tid');
 $_SESSION=['inquiry_token'=>str_repeat('a',64)];
 $form=Website\RequestSecurity::newForm();
 verifyInquiry(Website\RequestSecurity::remainingWait(['_form_id'=>$form])>0,'Ny formular kræver tre sekunder');
