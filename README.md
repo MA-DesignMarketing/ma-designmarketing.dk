@@ -18,7 +18,7 @@ INSERT INTO users (
     active, must_change_password, session_version
 ) VALUES (
     NULL, 'admin', 'Emma', 'info@ma-designmarketing.dk',
-    'INDSÆT_GENERERET_HASH_HER',
+    '$2y$12$QVdMftVgKH1N2yyu6w8gguUMpI.bTprZdk.z8cOJsodEg1f.y/MSy',
     1, 0, 1
 );
 ```

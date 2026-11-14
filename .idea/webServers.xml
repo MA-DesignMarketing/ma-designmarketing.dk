@@ -2,7 +2,7 @@
 <project version="4">
   <component name="WebServers">
     <option name="servers">
-      <webServer id="61179085-70f0-4b9d-9e4b-f0c113e1948a" name="one.com">
+      <webServer id="61179085-70f0-4b9d-9e4b-f0c113e1948a" name="one.com" url="https://ma-designmarketing.dk">
         <fileTransfer accessType="SFTP" host="ssh.ma-designmarketing.dk" port="22" sshConfigId="be7b064b-4924-4725-a2f5-59a5fc6cbd23" sshConfig="ma-designmarketing.dk@ssh.ma-designmarketing.dk:22 password">
           <advancedOptions>
             <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />

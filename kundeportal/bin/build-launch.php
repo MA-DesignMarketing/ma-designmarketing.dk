@@ -32,6 +32,14 @@ function emptyStorage(string $path): void
 try{
     mkdir($destination,0750,true);file_put_contents($destination.'/.htaccess',"Require all denied\n");
     foreach(['index.html','prisberegner.php','social-media-management.php','privatlivspolitik.html','.htaccess','.user.ini','api/send-forespoergsel.php','config/.htaccess','config/priser.php','config/forespoergsel-config.example.php','private/.htaccess','private/Inquiry.php','private/NativeMail.php','private/PortalClient.php','private/Pricing.php','private/RequestSecurity.php','private/bootstrap.php','private/calculator.php','private/data/postnumre.json','storage/.htaccess'] as $file){stageFile($root.'/'.$file,$destination.'/website/'.$file);}
+    stageFile($root.'/MA_Favincon.png',$destination.'/website/MA_Favincon.png');
+    stageFile($root.'/apple-touch-icon.png',$destination.'/website/apple-touch-icon.png');
+    stageFile($root.'/favicon-16x16.png',$destination.'/website/favicon-16x16.png');
+    stageFile($root.'/favicon-32x32.png',$destination.'/website/favicon-32x32.png');
+    stageFile($root.'/favicon.ico',$destination.'/website/favicon.ico');
+    stageFile($root.'/icon-192.png',$destination.'/website/icon-192.png');
+    stageFile($root.'/icon-512.png',$destination.'/website/icon-512.png');
+    stageFile($root.'/site.webmanifest',$destination.'/website/site.webmanifest');
     foreach(['css','js','images'] as $directory){stageTree($root.'/'.$directory,$destination.'/website/'.$directory);}
     emptyStorage($destination.'/website/private/storage');emptyStorage($destination.'/website/storage/logs');
     $portal=$root.'/kundeportal';

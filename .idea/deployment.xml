@@ -5,7 +5,8 @@
       <paths name="one.com">
         <serverdata>
           <mappings>
-            <mapping deploy="/http.net" local="$PROJECT_DIR$" web="/" />
+            <mapping deploy="/customers/5/1/4/ma-designmarketing.dk/httpd.www" local="$PROJECT_DIR$/launch/website" web="/" />
+            <mapping deploy="/customers/5/1/4/ma-designmarketing.dk/httpd.www/kundeportal" local="$PROJECT_DIR$/launch/kundeportal" web="/kundeportal" />
           </mappings>
         </serverdata>
       </paths>

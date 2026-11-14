@@ -40,6 +40,12 @@ $fieldError=static function(string $key)use($fejl):void{if(isset($fejl[$key])){e
 <script src="js/cookie-settings.js" defer></script>
 <script src="js/calculators.js" defer></script>
 <script src="js/inquiry.js" defer></script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#FEA77A">
 </head>
 <body>
 
