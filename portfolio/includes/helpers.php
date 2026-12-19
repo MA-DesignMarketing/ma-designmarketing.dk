@@ -29,3 +29,40 @@ function render_editorial(string $heading, array $items): void
     </section>
     <?php
 }
+
+function render_figure(array $item, string $class = ''): void
+{
+    ?>
+    <figure<?php if ($class !== ''): ?> class="<?= e($class) ?>"<?php endif; ?>>
+      <?php if (isset($item['label'])): ?>
+        <span class="media-label"><?= e($item['label']) ?></span>
+      <?php endif; ?>
+      <?php if (!empty($item['video'])): ?>
+        <video controls playsinline preload="metadata" poster="<?= e(image_url($item['poster'])) ?>"
+               aria-label="<?= e($item['alt']) ?>">
+          <source src="<?= e(image_url($item['video'])) ?>" type="video/mp4">
+        </video>
+      <?php else: ?>
+        <img src="<?= e(image_url($item['src'])) ?>" alt="<?= e($item['alt']) ?>"
+             <?php if (isset($item['width'], $item['height'])): ?>
+               width="<?= e((string) $item['width']) ?>" height="<?= e((string) $item['height']) ?>"
+             <?php endif; ?>
+             loading="lazy" decoding="async">
+      <?php endif; ?>
+      <?php if ($item['caption'] !== ''): ?>
+        <figcaption class="small"><?= e($item['caption']) ?></figcaption>
+      <?php endif; ?>
+    </figure>
+    <?php
+}
+
+function render_media_grid(array $block): void
+{
+    ?>
+    <div class="media-grid media-<?= e($block['type']) ?>">
+      <?php foreach ($block['items'] as $item): ?>
+        <?php render_figure($item); ?>
+      <?php endforeach; ?>
+    </div>
+    <?php
+}

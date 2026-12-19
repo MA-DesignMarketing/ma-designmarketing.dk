@@ -39,7 +39,43 @@ return [
                 'Hvorfor de valg?' => 'Kunderne vælger behandling ud fra tillid. Et ensartet udtryk gør profilen troværdig, og korte lodrette videoer passer til den måde, målgruppen bruger platformene på.',
             ],
             'learning' => 'Næste gang vil jeg optage indhold til en længere periode i samme session og følge mere systematisk op på, hvilke opslag der fører til bookinger.',
-            'results' => [],
+            'results' => [
+                /* Tilføj pixelmål efter eksport fra Figma, og fjern blokkommentaren.
+                [
+                    'type' => 'two-columns',
+                    'items' => [
+                        [
+                            'src' => 'auralilja-fotoshoot.jpg',
+                            'alt' => 'Natalie i Salon Auralilja',
+                            'caption' => 'Fotoshoot af Natalie i hendes salon.',
+                            'width' => null,
+                            'height' => null,
+                        ],
+                        [
+                            'src' => 'auralilja-contentkalender.jpg',
+                            'alt' => 'Indholdsplan for Salon Auraliljas sociale medier',
+                            'caption' => 'Content kalender for hendes profiler.',
+                            'width' => null,
+                            'height' => null,
+                        ],
+                    ],
+                ],
+                [
+                    'type' => 'video-vertical',
+                    'items' => [
+                        [
+                            'src' => '',
+                            'alt' => 'Annonce for Salon Auralilja',
+                            'caption' => 'Annoncer på sociale medier.',
+                            'width' => null,
+                            'height' => null,
+                            'video' => '',
+                            'poster' => 'auralilja-annonce.jpg',
+                        ],
+                    ],
+                ],
+                */
+            ],
             'review' => null,
         ],
         'hus-og-have-avisen' => [
@@ -71,7 +107,29 @@ return [
                 'Hvorfor de valg?' => 'Når indholdet kommer først, bliver det visuelle hierarki tydeligere, og siden er lettere at skimme. Lokale annoncer passer bedre til læserne end tilfældige reklamer.',
             ],
             'learning' => 'I dag ville jeg teste forsiden med et par faste læsere før og efter ændringerne og måle effekten i Google Analytics.',
-            'results' => [],
+            'results' => [
+                [
+                    'type' => 'before-after',
+                    'items' => [
+                        [
+                            'src' => 'Hus_og_have_avisen _Case_forsidebillede_før.jpg',
+                            'alt' => 'Avisens forside før ændringerne',
+                            'caption' => 'Annoncerne fyldte meget og konkurrerede med artiklerne om opmærksomheden.',
+                            'width' => 1080,
+                            'height' => 800,
+                            'label' => 'Før',
+                        ],
+                        [
+                            'src' => 'Hus_og_have_avisen _Case_forsidebillede_efter.jpg',
+                            'alt' => 'Avisens forside efter ændringerne',
+                            'caption' => 'Artiklerne står øverst, og annoncerne har faste, rolige pladser.',
+                            'width' => 1080,
+                            'height' => 800,
+                            'label' => 'Efter',
+                        ],
+                    ],
+                ],
+            ],
             'review' => null,
         ],
         'hair-by-knop' => [
@@ -139,7 +197,34 @@ return [
                 'Hvorfor de valg?' => 'Hierarkiet gør, at læseren fanger navn, ansigt og nummer på få sekunder. Fordi annoncerne følger designmanualen, kan vælgerne genkende afsenderen med det samme.',
             ],
             'learning' => 'I dag ville jeg bygge en fast skabelon fra start, så annoncerne hurtigere kunne tilpasses, og teste læsbarheden på en udskrift i fuld størrelse før tryk.',
-            'results' => [],
+            'results' => [
+                [
+                    'type' => 'full-width',
+                    'items' => [
+                        [
+                            'src' => 'Venstre_Tyggegummi_Design.png',
+                            'alt' => 'Pastilæske designet til et arrangement i valgkampen',
+                            'caption' => 'En anderledes og sjov opgave; Design en pastilæske til et arrangement.',
+                            'width' => 750,
+                            'height' => 563,
+                        ],
+                    ],
+                ],
+                [
+                    'type' => 'image-text',
+                    'items' => [
+                        [
+                            'src' => '',
+                            'alt' => '',
+                            'caption' => '',
+                            'width' => null,
+                            'height' => null,
+                            'title' => 'Tryksagens detaljer',
+                            'text' => 'At designe med fokus på, hvordan designet kommer til live i 3D (når æsken sammensættes), var en sjov og udfordrende opgave.',
+                        ],
+                    ],
+                ],
+            ],
             'review' => [
                 'quote' => 'Jeg går selv meget op i detaljen, og jeg må sige, at Emma har løftet opgaven til perfektion. Allerede ved første udkast var vi fuldt tilfredse.',
                 'name' => 'Heidi Dyhr',
@@ -175,7 +260,27 @@ return [
                 'Hvorfor de valg?' => 'En flyer bliver set i få sekunder, så tilbuddet skal kunne aflæses med det samme. Det faste layout gør, at flyerne fungerer som en serie.',
             ],
             'learning' => 'I dag ville jeg skære mere i teksten og vise flyeren til en person fra målgruppen før tryk.',
-            'results' => [],
+            'results' => [
+                [
+                    'type' => 'two-columns',
+                    'items' => [
+                        [
+                            'src' => 'CarCoaters flyer-mockup.jpg',
+                            'alt' => 'Mockup af flyer for CarCoaters',
+                            'caption' => '',
+                            'width' => 4000,
+                            'height' => 3020,
+                        ],
+                        [
+                            'src' => 'CarCoaters - etiket og flaske.png',
+                            'alt' => 'Etiket og flaske designet til CarCoaters',
+                            'caption' => '',
+                            'width' => 2186,
+                            'height' => 1563,
+                        ],
+                    ],
+                ],
+            ],
             'review' => null,
         ],
         'tina-lau' => [
@@ -207,7 +312,34 @@ return [
                 'Hvorfor de valg?' => 'Målgruppen kender ikke fagsproget og skal forstå budskabet hurtigt i feedet. Karrusellerne deler et komplekst emne op i små bidder.',
             ],
             'learning' => 'Jeg ville gøre næste skridt tydeligere efter hvert opslag, fx med en opfordring til at booke en samtale.',
-            'results' => [],
+            'results' => [
+                [
+                    'type' => 'three-columns',
+                    'items' => [
+                        [
+                            'src' => 'Tina_Lau_Karussel_Billede.jpg',
+                            'alt' => 'Karruselopslag om første boligkøb',
+                            'caption' => 'Hvad har første boligkøb og første gang på cykel med hinanden at gøre?',
+                            'width' => 1080,
+                            'height' => 800,
+                        ],
+                        [
+                            'src' => 'Tina_Lau_Pandekager.jpg',
+                            'alt' => 'Opslag med pandekager som billede på første boligkøb',
+                            'caption' => 'Første boligkøb og første pandekage',
+                            'width' => 1080,
+                            'height' => 800,
+                        ],
+                        [
+                            'src' => 'Tina_Lau_Sminket_lig.jpg',
+                            'alt' => 'Opslag om boliger, der ser bedre ud, end de er',
+                            'caption' => 'Nogensinde hørt om “et sminket lig?”',
+                            'width' => 1080,
+                            'height' => 800,
+                        ],
+                    ],
+                ],
+            ],
             'review' => null,
         ],
     ],

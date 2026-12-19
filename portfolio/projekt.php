@@ -90,7 +90,23 @@ include __DIR__ . '/includes/header.php';
 
     <?php render_editorial('Opgaven', $project['task']); ?>
     <?php render_editorial('Sådan greb jeg opgaven an', $project['approach']); ?>
-    <!-- Resultatet: trin 9 -->
+    <?php if ($project['results'] !== []): ?>
+      <section class="project-results" aria-labelledby="results-title">
+        <div class="wrap">
+          <h2 id="results-title">Resultatet</h2>
+          <?php
+          // Kun kendte moduler må bruges som filnavne.
+          $allowedTypes = ['full-width', 'two-columns', 'three-columns', 'before-after', 'image-text', 'video-vertical'];
+          foreach ($project['results'] as $block) {
+              $type = $block['type'] ?? null;
+              if (in_array($type, $allowedTypes, true)) {
+                  include __DIR__ . '/includes/media/' . $type . '.php';
+              }
+          }
+          ?>
+        </div>
+      </section>
+    <?php endif; ?>
     <?php render_editorial('Det tog jeg med mig', ['Min læring' => $project['learning']]); ?>
     <!-- Anmeldelse og navigation: trin 10 -->
   <?php endif; ?>
