@@ -8,4 +8,3 @@
 - Medtag Cookiebot-scriptet, fontene og favicon-linkene fra `index.html` i portfolioens `<head>`. Tilpas stierne til undermappen.
 - Hold indholdet inden for 1120 px med `--wrap`. Test ved 390 px, 768 px og 1440 px.
 - Forklar kort efter hver opgave, hvad du har lavet, hvilke filer du har ændret og hvorfor, så jeg kan forklare koden til eksamen.
-- Lav aldrig git commit, git push eller skift branch. Det gør jeg selv.
