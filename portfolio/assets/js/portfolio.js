@@ -159,7 +159,133 @@ function initReviewDialogs() {
   });
 }
 
+function initSkillsBanner() {
+  const banner = document.querySelector('.skills');
+  if (!banner || !('IntersectionObserver' in window)) return;
+
+  const track = banner.querySelector('.skills-track');
+  const list = track.querySelector('.skills-list');
+  const toggle = banner.querySelector('.skills-toggle');
+  const desktop = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 1024px)');
+  let visible = false;
+  let hovering = false;
+  let playing = false;
+  let interacting = false;
+  let resumeTimer;
+  let drag = null;
+  let frame = null;
+  let lastTime = null;
+  let remainder = 0;
+
+  function move(time) {
+    // Gem brøkdele af en pixel, også når browseren afrunder scrollLeft.
+    const distance = (time - (lastTime ?? time)) * 30 / 1000 + remainder;
+    lastTime = time;
+    const width = list.getBoundingClientRect().width;
+    let position = track.scrollLeft + distance;
+    if (position >= width) position -= width;
+    track.scrollLeft = position;
+    remainder = position - track.scrollLeft;
+    frame = requestAnimationFrame(move);
+  }
+
+  function update() {
+    const requested = desktop.matches ? hovering : playing;
+    const focused = document.activeElement === track && (desktop.matches || track.matches(':focus-visible'));
+    const run = requested && visible && document.visibilityState === 'visible'
+      && !reduced.matches && !interacting && !drag && !focused;
+
+    if (run && frame === null) {
+      frame = requestAnimationFrame(move);
+    } else if (!run && frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+      lastTime = null;
+      remainder = 0;
+    }
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    toggle.setAttribute('aria-pressed', String(value));
+    toggle.textContent = value ? 'Pause værktøjsbanner' : 'Afspil værktøjsbanner';
+    update();
+  }
+
+  function resetControls() {
+    toggle.hidden = desktop.matches || reduced.matches || wide.matches;
+    hovering = false;
+    setPlaying(false);
+  }
+
+  banner.addEventListener('mouseenter', () => {
+    hovering = true;
+    update();
+  });
+  banner.addEventListener('mouseleave', () => {
+    hovering = false;
+    update();
+  });
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  track.addEventListener('focus', update);
+  track.addEventListener('blur', update);
+
+  // Musetræk flytter selve sporet. Touch bruger browserens egen rulning.
+  track.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    event.preventDefault();
+    drag = { x: event.clientX, start: track.scrollLeft };
+    track.setPointerCapture(event.pointerId);
+    update();
+  });
+  track.addEventListener('pointermove', event => {
+    if (drag && track.hasPointerCapture(event.pointerId)) {
+      track.scrollLeft = drag.start + drag.x - event.clientX;
+    }
+  });
+  track.addEventListener('lostpointercapture', () => {
+    drag = null;
+    update();
+  });
+
+  function pauseManual() {
+    clearTimeout(resumeTimer);
+    interacting = true;
+    update();
+  }
+
+  function resumeLater() {
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      interacting = false;
+      update();
+    }, 1500);
+  }
+
+  track.addEventListener('touchstart', pauseManual, { passive: true });
+  track.addEventListener('touchend', resumeLater);
+  track.addEventListener('touchcancel', resumeLater);
+  track.addEventListener('wheel', () => {
+    pauseManual();
+    resumeLater();
+  }, { passive: true });
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.5;
+    update();
+  }, { threshold: 0.5 });
+  observer.observe(banner);
+  document.addEventListener('visibilitychange', update);
+  desktop.addEventListener('change', resetControls);
+  reduced.addEventListener('change', resetControls);
+  wide.addEventListener('change', resetControls);
+  resetControls();
+}
+
 initMenu();
 initFilters();
 initContactForm();
 initReviewDialogs();
+initSkillsBanner();

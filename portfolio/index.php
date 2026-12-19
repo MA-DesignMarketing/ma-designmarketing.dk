@@ -14,6 +14,26 @@ if (!is_string($filter) || !isset($categories[$filter])) {
 $pageTitle = 'Portfolio – Emma Dyhr Tønnesen';
 $activeNav = 'portfolio';
 $linkedinUrl = '';
+$skills = [
+    'Illustrator' => 'illustrator.svg',
+    'Photoshop' => 'photoshop.svg',
+    'InDesign' => 'indesign.svg',
+    'Premiere Pro' => 'premiere-pro.svg',
+    'Lightroom' => 'lightroom.svg',
+    'Canva' => 'canva.svg',
+    'Figma' => 'figma.svg',
+    'WordPress' => 'wordpress.svg',
+    'Elementor' => 'elementor.svg',
+    'Meta Business Suite' => 'meta-business-suite.svg',
+    'HTML' => 'html.svg',
+    'CSS' => 'css.svg',
+    'GitHub' => 'github.svg',
+    'PhpStorm' => 'phpstorm.svg',
+    'Notion' => 'notion.svg',
+    'Google Drive' => 'google-drive.svg',
+    'ChatGPT' => 'chatgpt.svg',
+    'Claude' => 'claude.svg',
+];
 $cv = [
     [
         'title' => 'Uddannelse',
@@ -84,6 +104,25 @@ include __DIR__ . '/includes/header.php';
         <?php endif; ?>
       </div>
     </div>
+  </section>
+
+  <section class="skills" aria-labelledby="skills-title">
+    <h2 id="skills-title" class="visually-hidden">Værktøjer jeg arbejder med</h2>
+    <div class="skills-track wrap" role="group" tabindex="0" aria-label="Værktøjer, rul vandret">
+      <?php for ($copy = 0; $copy < 2; $copy++): ?>
+        <ul class="skills-list"<?= $copy === 1 ? ' aria-hidden="true" inert' : '' ?>>
+          <?php foreach ($skills as $name => $filename): ?>
+            <li>
+              <?php if (is_file(__DIR__ . '/assets/img/logos/' . $filename)): ?>
+                <img src="/portfolio/assets/img/logos/<?= e($filename) ?>" alt="" width="32" height="32" draggable="false">
+              <?php endif; ?>
+              <?= e($name) ?>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endfor; ?>
+    </div>
+    <button type="button" class="skills-toggle" aria-pressed="false" hidden>Afspil værktøjsbanner</button>
   </section>
 
   <section id="portfolio" class="pf-projects" aria-labelledby="portfolio-title">
