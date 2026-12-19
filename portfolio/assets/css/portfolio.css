@@ -14,4 +14,58 @@
 }
 
 /* Bevar billedets proportioner, når bredden begrænses på små skærme. */
-main img { height: auto; }
+.portfolio-page main img { height: auto; }
+
+/* Brødteksten arver den dæmpede farve fra main. */
+.portfolio-page main { color: var(--muted); }
+.portfolio-page main :is(h1, h2, h3, .lead) { color: var(--pf-dark); }
+
+/* Hold tekstlinks adskilt fra links, der vises som knapper. */
+.portfolio-page main :is(a:not(.btn), .eyebrow, .text-link) {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--pf-dark);
+}
+.portfolio-page main :is(a:not(.btn), .text-link) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.portfolio-page main :is(.eyebrow, .text-link) { font-size: 0.875rem; }
+
+/* .btn leverer form, typografi og den 2 px brede kant. */
+.portfolio-page :is(.btn-pf, .btn-pf-ghost) {
+  border-color: var(--pf-dark);
+  cursor: pointer;
+}
+.portfolio-page .btn-pf,
+.portfolio-page .btn-pf-ghost:hover:not([disabled], [aria-disabled="true"]) {
+  background: var(--pf-dark);
+  color: var(--paper);
+}
+.portfolio-page .btn-pf-ghost {
+  background: var(--paper);
+  color: var(--pf-dark);
+}
+.portfolio-page .btn-pf:hover:not([disabled], [aria-disabled="true"]) {
+  background: transparent;
+  color: var(--pf-dark);
+}
+.portfolio-page :is(.btn-pf, .btn-pf-ghost):active:not([disabled], [aria-disabled="true"]) {
+  transform: translateY(2px);
+}
+.portfolio-page :is(.btn-pf, .btn-pf-ghost):is([disabled], [aria-disabled="true"]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* På hvid har fokusfarven fra style.css (#FEA77A) kun 1,9:1 i kontrast.
+   WCAG kræver mindst 3:1 for fokusmarkeringen. --pf-dark giver ca. 12:1. */
+.portfolio-page :focus-visible {
+  outline: 2px solid var(--pf-dark);
+  outline-offset: 3px;
+}
+
+/* Midlertidig stilprøve frem til trin 4. */
+.portfolio-page .style-sample { padding-block: 2rem; }
+.portfolio-page .style-sample > * + * { margin-top: 1rem; }
+.portfolio-page .sample-buttons { display: flex; flex-wrap: wrap; gap: 1rem; }

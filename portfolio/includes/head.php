@@ -27,4 +27,4 @@ $pageDescription ??= 'Se Emma Dyhr Tønnesens projekter inden for grafisk design
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#FEA77A">
 </head>
-<body>
+<body class="portfolio-page">
