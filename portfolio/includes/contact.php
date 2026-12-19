@@ -49,8 +49,10 @@ declare(strict_types=1);
           <p class="field-error" id="contact-besked-error"></p>
         </div>
       </div>
-      <p class="small">* Skal udfyldes</p>
-      <a class="text-link" href="/privatlivspolitik.html">Privatlivspolitik</a>
+      <div class="contact-notes">
+        <p class="small">* Skal udfyldes</p>
+        <a class="text-link" href="/privatlivspolitik.html">Privatlivspolitik</a>
+      </div>
       <button type="submit" class="btn btn-pf">Send besked</button>
       <p class="small" role="status" aria-live="polite"></p>
     </form>
