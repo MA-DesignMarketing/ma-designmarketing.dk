@@ -78,5 +78,66 @@ function initFilters() {
   }
 }
 
+function initContactForm() {
+  const form = document.querySelector('.pf-contact-form');
+  if (!form) return;
+
+  const fields = form.querySelectorAll('input, select, textarea');
+  const status = form.querySelector('[role="status"]');
+  const missing = {
+    navn: 'Skriv dit navn.',
+    email: 'Skriv din e-mail.',
+    besked: 'Skriv en besked.'
+  };
+
+  function validate(field) {
+    const error = document.getElementById(field.getAttribute('aria-describedby'));
+    let message = '';
+    if (field.required && !field.value.trim()) {
+      message = missing[field.name];
+    } else if (!field.checkValidity()) {
+      message = field.validity.typeMismatch
+        ? 'Skriv en gyldig e-mail, fx navn@firma.dk.'
+        : field.validationMessage;
+    }
+
+    error.textContent = message;
+    if (message) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
+
+  fields.forEach(field => {
+    field.addEventListener('input', () => {
+      status.textContent = '';
+      if (field.hasAttribute('aria-invalid')) validate(field);
+    });
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    fields.forEach(validate);
+    const firstError = form.querySelector('[aria-invalid="true"]');
+    if (firstError) {
+      firstError.focus();
+      return;
+    }
+
+    // Mailprogrammet modtager kun de udfyldte felter. Brugeren sender selv mailen.
+    const lines = [];
+    fields.forEach(field => {
+      const value = field.value.trim();
+      if (value && !field.disabled) {
+        const label = field.labels[0].textContent.replace(/[?*]$/, '').trim();
+        lines.push(label + ': ' + value);
+      }
+    });
+    const subject = encodeURIComponent('Henvendelse fra portfolio');
+    const body = encodeURIComponent(lines.join('\r\n'));
+    window.location.href = form.action + '?subject=' + subject + '&body=' + body;
+    status.textContent = 'Dit mailprogram er åbnet med beskeden. Har det ikke åbnet sig, så skriv direkte til info@ma-designmarketing.dk.';
+  });
+}
+
 initMenu();
 initFilters();
+initContactForm();

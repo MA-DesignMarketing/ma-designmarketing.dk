@@ -289,3 +289,55 @@
     overflow: visible;
   }
 }
+
+/* Kontaktsektion med fuld baggrund og fælles indholdsbredde. */
+.pf-contact {
+  /* #8C1820 har kontrast 9,26:1 mod hvid og 7,92:1 mod --peach-soft. */
+  --contact-error: #8C1820;
+  background: var(--peach-soft);
+  overflow-wrap: anywhere;
+}
+.pf-contact .wrap { display: grid; gap: 2rem; }
+.pf-contact-intro p { margin-bottom: 1rem; }
+.pf-contact-form .fields { grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; }
+.pf-contact-form .field { min-width: 0; }
+.pf-contact-form .small { font-size: 0.875rem; }
+.pf-contact-form .btn { display: block; margin-block: 1rem; }
+.pf-contact-form label { color: var(--pf-dark); font-size: 0.875rem; }
+
+/* Select får samme grundform som tekstfelterne fra style.css. */
+.pf-contact-form select {
+  appearance: none;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 5l6 6 6-6' fill='none' stroke='%23063959' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center / 1rem;
+}
+.pf-contact-form .field :is(input, select, textarea) {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  min-height: 48px;
+  font-size: 1rem;
+  scroll-margin-top: 7rem;
+}
+.pf-contact-form .field select { padding-right: 2.75rem; }
+.pf-contact-form .field :is(input, select, textarea):enabled:hover { border-color: var(--muted); }
+.pf-contact-form .field :is(input, select, textarea):enabled:focus {
+  border-color: var(--pf-dark);
+  outline: 2px solid var(--pf-dark);
+  outline-offset: 3px;
+}
+.pf-contact-form .field :is(input, select, textarea):enabled[aria-invalid="true"] {
+  border-color: var(--contact-error);
+}
+.pf-contact-form .field-error { color: var(--contact-error); }
+.pf-contact-form .field-error:empty { display: none; }
+.pf-contact-form .field :disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (min-width: 768px) {
+  .pf-contact-form .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .pf-contact .wrap { grid-template-columns: 2fr 3fr; gap: 4rem; }
+}
