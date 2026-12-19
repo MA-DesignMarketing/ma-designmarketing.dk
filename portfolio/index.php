@@ -5,6 +5,11 @@ require __DIR__ . '/includes/helpers.php';
 
 $data = require __DIR__ . '/data/projects.php';
 $categories = $data['categories'];
+$filters = ['alle' => 'Alle'] + $categories;
+$filter = $_GET['filter'] ?? 'alle';
+if (!is_string($filter) || !isset($categories[$filter])) {
+    $filter = 'alle';
+}
 
 $pageTitle = 'Portfolio – Emma Dyhr Tønnesen';
 $activeNav = 'portfolio';
@@ -84,6 +89,21 @@ include __DIR__ . '/includes/header.php';
   <section id="portfolio" class="pf-projects" aria-labelledby="portfolio-title">
     <div class="wrap">
       <h2 id="portfolio-title">Portfolio</h2>
+      <div class="project-filters" role="group" aria-label="Filtrér projekter">
+        <?php foreach ($filters as $slug => $label): ?>
+          <button type="button" class="filter-chip" data-filter="<?= e($slug) ?>"
+                  aria-pressed="<?= e($filter === $slug ? 'true' : 'false') ?>">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 8l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <?= e($label) ?>
+          </button>
+          <!-- Almindelige links virker også, hvis scriptet ikke indlæses. -->
+          <a class="filter-chip" href="/portfolio/<?= e($slug === 'alle' ? '' : '?' . http_build_query(['filter' => $slug])) ?>#portfolio"
+             <?= $filter === $slug ? 'aria-current="true"' : '' ?>><?= e($label) ?></a>
+        <?php endforeach; ?>
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="filter-status"></p>
       <div class="project-grid">
         <?php foreach ($data['projects'] as $id => $project): ?>
           <?php include __DIR__ . '/includes/project-card.php'; ?>

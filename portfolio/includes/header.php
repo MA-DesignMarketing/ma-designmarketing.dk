@@ -16,7 +16,7 @@ $current = match ($activeNav ?? null) {
     </a>
     <nav aria-label="Hovedmenu">
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-menu">
-        <span>Menu</span>
+        <span class="visually-hidden">Menu</span>
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 5h20 M2 12h20 M2 19h20" stroke="currentColor" stroke-width="2"/>
         </svg>
