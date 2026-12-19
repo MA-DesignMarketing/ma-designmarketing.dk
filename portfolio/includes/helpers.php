@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+const SITE_URL = 'https://ma-designmarketing.dk';
+
+function absolute_url(string $path): string
+{
+    return SITE_URL . '/' . ltrim($path, '/');
+}
+
 function e(string $text): string
 {
     return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
@@ -8,7 +15,8 @@ function e(string $text): string
 
 function image_url(string $filename): string
 {
-    return '/images/' . rawurlencode($filename);
+    // Kod hvert led for sig, så skråstreger mellem mapper bevares.
+    return '/images/' . implode('/', array_map('rawurlencode', explode('/', $filename)));
 }
 
 function render_editorial(string $heading, array $items): void

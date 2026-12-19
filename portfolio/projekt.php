@@ -10,11 +10,14 @@ $activeNav = 'projekt';
 
 if ($project === null) {
     http_response_code(404);
-    $pageTitle = 'Projektet findes ikke';
+    $noIndex = true;
+    $pageTitle = 'Projektet findes ikke | Portfolio';
     $pageDescription = 'Find et andet projekt i portfolioen.';
 } else {
     $pageTitle = $project['title'] . ' – ' . $project['client'] . ' | Portfolio';
     $pageDescription = $project['teaser'];
+    $canonicalPath = project_url($id, 'alle');
+    $ogImage = image_url($project['cover']);
 
     $filter = $_GET['filter'] ?? 'alle';
     if (!is_string($filter) || !isset($data['categories'][$filter])
@@ -44,7 +47,7 @@ include __DIR__ . '/includes/header.php';
   <?php if ($project === null): ?>
     <section class="project-intro">
       <div class="wrap">
-        <h1><?= e($pageTitle) ?></h1>
+        <h1>Projektet findes ikke</h1>
         <p>Jeg kunne ikke finde det projekt, du leder efter.</p>
         <a class="text-link" href="/portfolio/">Tilbage til portfolio</a>
       </div>

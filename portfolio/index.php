@@ -13,7 +13,27 @@ if (!is_string($filter) || !isset($categories[$filter])) {
 
 $pageTitle = 'Portfolio – Emma Dyhr Tønnesen';
 $activeNav = 'portfolio';
-$linkedinUrl = '';
+$linkedinUrl = 'https://www.linkedin.com/in/emma-dyhr-t%C3%B8nnesen-433b35223/';
+$canonicalPath = '/portfolio/';
+$ogImage = image_url('emma.jpg');
+
+$person = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Person',
+    'name' => 'Emma Dyhr Tønnesen',
+    'jobTitle' => 'Selvstændig inden for design og digital markedsføring',
+    'url' => absolute_url($canonicalPath),
+    'email' => 'info@ma-designmarketing.dk',
+    'worksFor' => [
+        '@type' => 'Organization',
+        'name' => 'MA – Design & Marketing',
+        'url' => SITE_URL,
+    ],
+];
+if ($linkedinUrl !== '') {
+    $person['sameAs'] = [$linkedinUrl];
+}
+
 $skills = [
     'Illustrator' => 'illustrator.svg',
     'Photoshop' => 'photoshop.svg',
@@ -54,7 +74,11 @@ $cv = [
 ];
 
 include __DIR__ . '/includes/head.php';
-include __DIR__ . '/includes/header.php';
+?>
+<script type="application/ld+json">
+<?= json_encode($person, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
+</script>
+<?php include __DIR__ . '/includes/header.php';
 ?>
 <main id="indhold" tabindex="-1">
   <section class="pf-hero" aria-labelledby="hero-title">
