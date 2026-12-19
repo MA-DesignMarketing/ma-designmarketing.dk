@@ -60,8 +60,9 @@ function initFilters() {
       cards.forEach(card => {
         card.hidden = filter !== 'alle' && !card.dataset.categories.split(' ').includes(filter);
         if (!card.hidden) count++;
-        const link = card.querySelector('h3 a');
-        link.href = setFilter(new URL(link.href), filter).href;
+        card.querySelectorAll('h3 a, .review-open').forEach(link => {
+          link.href = setFilter(new URL(link.href), filter).href;
+        });
       });
 
       history.replaceState(history.state, '', setFilter(new URL(location.href), filter));
@@ -138,6 +139,27 @@ function initContactForm() {
   });
 }
 
+function initReviewDialogs() {
+  document.querySelectorAll('.review-open').forEach(link => {
+    const dialog = document.getElementById(link.dataset.dialog);
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    link.addEventListener('click', event => {
+      // Bevar browserens genveje til at åbne linket i en ny fane.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.showModal();
+    });
+
+    dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => link.focus());
+  });
+}
+
 initMenu();
 initFilters();
 initContactForm();
+initReviewDialogs();

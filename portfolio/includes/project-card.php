@@ -2,10 +2,8 @@
 declare(strict_types=1);
 
 $hidden = $filter !== 'alle' && !in_array($filter, $project['categories'], true);
-$params = ['id' => $id];
-if ($filter !== 'alle') {
-    $params['filter'] = $filter;
-}
+$url = project_url($id, $filter);
+$review = $project['review'];
 ?>
 <article class="project-card" data-categories="<?= e(implode(' ', $project['categories'])) ?>"<?= $hidden ? ' hidden' : '' ?>>
   <div class="project-card-media">
@@ -20,7 +18,13 @@ if ($filter !== 'alle') {
       <?php endforeach; ?>
     </ul>
     <p class="eyebrow"><?= e($project['client']) ?></p>
-    <h3><a href="/portfolio/projekt.php?<?= e(http_build_query($params, "", "&", PHP_QUERY_RFC3986)) ?>"><?= e($project['title']) ?></a></h3>
+    <h3><a href="<?= e($url) ?>"><?= e($project['title']) ?></a></h3>
     <p><?= e($project['teaser']) ?></p>
+    <?php if ($review !== null): ?>
+      <p class="card-quote">“<?= e($review['quote']) ?>”</p>
+      <p class="small"><?= e($review['name']) ?> · <?= e($review['role']) ?></p>
+      <a class="text-link review-open" href="<?= e($url) ?>#kundeanmeldelse"
+         data-dialog="review-<?= e($id) ?>" aria-haspopup="dialog">Læs hele anmeldelsen</a>
+    <?php endif; ?>
   </div>
 </article>

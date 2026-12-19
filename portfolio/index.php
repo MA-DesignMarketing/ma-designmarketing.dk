@@ -109,6 +109,18 @@ include __DIR__ . '/includes/header.php';
           <?php include __DIR__ . '/includes/project-card.php'; ?>
         <?php endforeach; ?>
       </div>
+
+      <?php foreach ($data['projects'] as $id => $project): ?>
+        <?php if ($project['review'] !== null): ?>
+          <dialog id="review-<?= e($id) ?>" class="review-dialog" aria-labelledby="review-<?= e($id) ?>-title">
+            <div class="review-content">
+              <h2 id="review-<?= e($id) ?>-title" class="visually-hidden">Anmeldelse fra <?= e($project['review']['name']) ?></h2>
+              <?php render_review($project['review']); ?>
+              <button type="button" class="dialog-close" aria-label="Luk anmeldelsen"><span aria-hidden="true">×</span></button>
+            </div>
+          </dialog>
+        <?php endif; ?>
+      <?php endforeach; ?>
     </div>
   </section>
   <?php include __DIR__ . '/includes/contact.php'; ?>

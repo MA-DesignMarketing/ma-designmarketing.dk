@@ -66,3 +66,34 @@ function render_media_grid(array $block): void
     </div>
     <?php
 }
+
+function project_ids_for_filter(array $projects, string $filter): array
+{
+    $ids = [];
+    foreach ($projects as $id => $project) {
+        if ($filter === 'alle' || in_array($filter, $project['categories'], true)) {
+            $ids[] = $id;
+        }
+    }
+    return $ids;
+}
+
+function project_url(string $id, string $filter): string
+{
+    $params = ['id' => $id];
+    if ($filter !== 'alle') {
+        $params['filter'] = $filter;
+    }
+    return '/portfolio/projekt.php?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+}
+
+// Dialogen og projektsiden deler den fulde anmeldelse.
+function render_review(array $review): void
+{
+    ?>
+    <figure>
+      <blockquote>“<?= e($review['quote']) ?>”</blockquote>
+      <figcaption class="small"><?= e($review['name']) ?> · <?= e($review['role']) ?></figcaption>
+    </figure>
+    <?php
+}

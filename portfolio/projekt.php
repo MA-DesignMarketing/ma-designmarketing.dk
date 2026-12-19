@@ -16,6 +16,18 @@ if ($project === null) {
     $pageTitle = $project['title'] . ' – ' . $project['client'] . ' | Portfolio';
     $pageDescription = $project['teaser'];
 
+    $filter = $_GET['filter'] ?? 'alle';
+    if (!is_string($filter) || !isset($data['categories'][$filter])
+        || !in_array($filter, $project['categories'], true)) {
+        $filter = 'alle';
+    }
+    $ids = project_ids_for_filter($data['projects'], $filter);
+    $position = array_search($id, $ids, true);
+    $previous = $ids[$position - 1] ?? null;
+    $next = $ids[$position + 1] ?? null;
+    $query = $filter === 'alle' ? '' : '?' . http_build_query(['filter' => $filter]);
+    $backUrl = '/portfolio/' . $query . '#portfolio';
+
     // Tags og ydelser følger de samme kategorier som filtrene på forsiden.
     $services = [];
     foreach ($project['categories'] as $slug) {
@@ -42,7 +54,7 @@ include __DIR__ . '/includes/header.php';
       <div class="wrap">
         <nav class="small" aria-label="Brødkrumme">
           <ol>
-            <li><a href="/portfolio/">Portfolio</a></li>
+            <li><a href="<?= e($backUrl) ?>">Portfolio</a></li>
             <li aria-current="page"><span aria-hidden="true">›</span> <?= e($project['client']) ?></li>
           </ol>
         </nav>
@@ -108,7 +120,26 @@ include __DIR__ . '/includes/header.php';
       </section>
     <?php endif; ?>
     <?php render_editorial('Det tog jeg med mig', ['Min læring' => $project['learning']]); ?>
-    <!-- Anmeldelse og navigation: trin 10 -->
+    <?php if ($project['review'] !== null): ?>
+      <section id="kundeanmeldelse" class="project-review" aria-labelledby="review-title">
+        <div class="wrap">
+          <h2 id="review-title">Kundeanmeldelse</h2>
+          <?php render_review($project['review']); ?>
+        </div>
+      </section>
+    <?php endif; ?>
+
+    <nav class="project-nav" aria-label="Projektnavigation">
+      <div class="wrap">
+        <?php if ($previous !== null): ?>
+          <a class="text-link" rel="prev" href="<?= e(project_url($previous, $filter)) ?>">← Forrige projekt</a>
+        <?php endif; ?>
+        <a class="text-link project-back" href="<?= e($backUrl) ?>">Tilbage til portfolio</a>
+        <?php if ($next !== null): ?>
+          <a class="text-link" rel="next" href="<?= e(project_url($next, $filter)) ?>">Næste projekt →</a>
+        <?php endif; ?>
+      </div>
+    </nav>
   <?php endif; ?>
   <?php include __DIR__ . '/includes/contact.php'; ?>
 </main>
