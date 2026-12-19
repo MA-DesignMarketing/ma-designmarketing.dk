@@ -1,0 +1,17 @@
+/* Portfolioens egne farver og mobile-first-regler supplerer /css/style.css. */
+:root {
+  --pf-dark: #063959;
+  --pf-accent: #93CFFA;
+
+  /* portfolio.css indlæses efter style.css. Ved samme specificitet vinder
+     disse lyse værdier, også når systemet foretrækker mørk tilstand. */
+  color-scheme: light;
+  --peach-soft: #FFE9DC;
+  --ink: var(--brown);
+  --paper: #FFFFFF;
+  --muted: #6E5A50;
+  --line: #EBDCD2;
+}
+
+/* Bevar billedets proportioner, når bredden begrænses på små skærme. */
+main img { height: auto; }
