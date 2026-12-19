@@ -59,7 +59,7 @@ $fieldError=static function(string $key)use($fejl):void{if(isset($fejl[$key])){e
       <li><a href="./#services">Services</a></li>
       <li><a href="./#proces">Sådan arbejder jeg</a></li>
       <li><a href="./#om-mig">Om mig</a></li>
-      <li><a href="./#cases">Cases</a></li>
+      <li><a href="/portfolio/">Portfolio</a></li>
       <li><a href="./#faq">FAQ</a></li>
     </ul>
     <div class="nav-actions">

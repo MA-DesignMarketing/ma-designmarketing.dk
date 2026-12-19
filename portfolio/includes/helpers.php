@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+// På webhotellet logges fejl uden at vise tekniske oplysninger til besøgende.
+if (PHP_SAPI !== 'cli-server') {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+}
+
 const SITE_URL = 'https://ma-designmarketing.dk';
 
 function absolute_url(string $path): string
