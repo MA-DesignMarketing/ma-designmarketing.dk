@@ -65,11 +65,6 @@
   outline-offset: 3px;
 }
 
-/* Midlertidig stilprøve frem til trin 4. */
-.portfolio-page .style-sample { padding-block: 2rem; }
-.portfolio-page .style-sample > * + * { margin-top: 1rem; }
-.portfolio-page .sample-buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
-
 /* Spring navigationen over med tastaturet. */
 .portfolio-page .skip-link {
   position: fixed;
@@ -127,4 +122,60 @@
     overflow-y: auto;
   }
   .portfolio-page .is-open .nav-links a:focus-visible { outline-offset: -5px; }
+}
+
+/* Hver sektion styrer selv sin indholdsbredde. */
+.pf-hero { padding-block: 3rem; }
+.pf-hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "actions" "photo" "cv" "links";
+  gap: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.pf-hero-intro { grid-area: intro; }
+.pf-hero-intro .lead { margin-block: 1rem; }
+.pf-hero-actions { grid-area: actions; }
+.pf-hero-links { grid-area: links; }
+.pf-hero-actions,
+.pf-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.pf-hero-photo { grid-area: photo; }
+.pf-hero-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.pf-hero-cv { grid-area: cv; list-style: none; }
+.pf-hero-cv .cv-row {
+  display: flex;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.pf-hero-cv .cv-row:first-child { padding-top: 0; }
+.pf-hero-cv svg { flex-shrink: 0; }
+.pf-hero-cv svg,
+.pf-hero-cv strong { color: var(--pf-dark); }
+.pf-hero-cv .small { font-size: 0.875rem; color: var(--muted); }
+
+@media (min-width: 1024px) {
+  .pf-hero { padding-block: 5rem; }
+
+  /* Knapperne står før CV'et i HTML af hensyn til mobilens læserækkefølge.
+     På desktop står de visuelt nederst, men Tab når dem før maillinket. */
+  .pf-hero .wrap {
+    grid-template-columns: 3fr 2fr;
+    column-gap: 4rem;
+    grid-template-areas:
+      "intro   photo"
+      "cv      photo"
+      "links   photo"
+      "actions photo";
+  }
 }

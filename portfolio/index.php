@@ -5,24 +5,77 @@ require __DIR__ . '/includes/helpers.php';
 
 $pageTitle = 'Portfolio – Emma Dyhr Tønnesen';
 $activeNav = 'portfolio';
+$linkedinUrl = '';
+$cv = [
+    [
+        'title' => 'Uddannelse',
+        'icon' => 'calendar',
+        'lines' => [
+            '2026 – nu · Multimediedesign, Zealand',
+            '2022 – 2023 · Digital Handelsassistent B2B',
+        ],
+    ],
+    [
+        'title' => 'Erhvervserfaring',
+        'icon' => 'tools',
+        'lines' => [
+            '2024 – nu · Selvstændig, MA – Design & Marketing',
+            '2024 – 2026 · Digital Marketingkoordinator, inco Cash & Carry',
+        ],
+    ],
+];
+
 include __DIR__ . '/includes/head.php';
 include __DIR__ . '/includes/header.php';
 ?>
-<main id="indhold" class="wrap" tabindex="-1">
-  <!-- Stilprøven erstattes af heroen i trin 4. -->
-  <div class="style-sample">
-    <p class="eyebrow">Salon Auralilja</p>
-    <h1>Portfolio</h1>
-    <p class="lead">Udvalgte projekter fra mit første semester på multimediedesign.</p>
-    <h2>Visuel identitet</h2>
-    <h3>Farver og typografi</h3>
-    <p>Her kan du sammenligne overskrifter, brødtekst og <a href="#knapper">knapperne nedenfor</a>.</p>
-    <p><a class="text-link" href="/portfolio/">Tilbage til portfolio</a></p>
-    <div class="sample-buttons" id="knapper">
-      <button type="button" class="btn btn-pf">Se projekt</button>
-      <button type="button" class="btn btn-pf-ghost">Kontakt mig</button>
-      <button type="button" class="btn btn-pf" disabled>Deaktiveret</button>
+<main id="indhold" tabindex="-1">
+  <section class="pf-hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="pf-hero-intro">
+        <h1 id="hero-title">Emma Dyhr Tønnesen</h1>
+        <p class="lead">Selvstændig inden for design og digital markedsføring · Multimediedesignstuderende</p>
+        <p>Jeg står bag MA – Design &amp; Marketing, hvor jeg hjælper små og mellemstore virksomheder med grafisk design, sociale medier og content creation. Sideløbende uddanner jeg mig til multimediedesigner.</p>
+      </div>
+
+      <div class="pf-hero-actions">
+        <a class="btn btn-pf" href="#portfolio">Se mine projekter</a>
+        <a class="btn btn-pf-ghost" href="#kontakt">Lad os tage en snak</a>
+      </div>
+
+      <div class="pf-hero-photo">
+        <img src="<?= e(image_url('emma.jpg')) ?>" alt="Portræt af Emma Dyhr Tønnesen"
+             width="700" height="700" fetchpriority="high">
+      </div>
+
+      <ul class="pf-hero-cv">
+        <?php foreach ($cv as $row): ?>
+          <li class="cv-row">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <?php if ($row['icon'] === 'calendar'): ?>
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"/>
+              <?php else: ?>
+                <path d="M21 6.5a6 6 0 0 1-7.7 7.7l-6.5 6.5a2.5 2.5 0 0 1-3.5-3.5l6.5-6.5A6 6 0 0 1 17.5 3l-4 4 3.5 3.5z"/>
+              <?php endif; ?>
+            </svg>
+            <div>
+              <strong><?= e($row['title']) ?></strong>
+              <?php foreach ($row['lines'] as $line): ?>
+                <p class="small"><?= e($line) ?></p>
+              <?php endforeach; ?>
+            </div>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+
+      <div class="pf-hero-links">
+        <a href="mailto:info@ma-designmarketing.dk">info@ma-designmarketing.dk</a>
+        <?php if ($linkedinUrl !== ''): ?>
+          <a href="<?= e($linkedinUrl) ?>" target="_blank" rel="noopener">LinkedIn</a>
+        <?php endif; ?>
+      </div>
     </div>
-  </div>
+  </section>
 </main>
 <?php include __DIR__ . '/includes/footer.php'; ?>
