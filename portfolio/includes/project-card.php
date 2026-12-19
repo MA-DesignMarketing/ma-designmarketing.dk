@@ -1,4 +1,20 @@
 <?php
 declare(strict_types=1);
-
-// Trin 5 – visning af ét projektkort.
+?>
+<article class="project-card" data-categories="<?= e(implode(' ', $project['categories'])) ?>">
+  <div class="project-card-media">
+    <img src="<?= e(image_url($project['cover'])) ?>"
+         width="<?= e((string) $project['cover_width']) ?>" height="<?= e((string) $project['cover_height']) ?>"
+         loading="lazy" alt="<?= e('Coverbillede for ' . $project['client']) ?>">
+  </div>
+  <div class="project-card-body">
+    <ul class="project-tags">
+      <?php foreach ($project['categories'] as $slug): ?>
+        <li><?= e($categories[$slug]) ?></li>
+      <?php endforeach; ?>
+    </ul>
+    <p class="eyebrow"><?= e($project['client']) ?></p>
+    <h3><a href="/portfolio/projekt.php?id=<?= e(rawurlencode($id)) ?>"><?= e($project['title']) ?></a></h3>
+    <p><?= e($project['teaser']) ?></p>
+  </div>
+</article>

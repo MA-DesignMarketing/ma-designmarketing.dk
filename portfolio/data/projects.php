@@ -1,4 +1,80 @@
 <?php
 declare(strict_types=1);
 
-// Trin 5 – array med projektdata.
+// Arrayet er sidens "database" med kategorier og projekter i visningsrækkefølge.
+return [
+    'categories' => [
+        'grafisk-design' => 'Grafisk design',
+        'content-creation' => 'Content Creation',
+        'social-media-management' => 'Social Media Management',
+        'website' => 'Website',
+    ],
+    'projects' => [
+        'salon-auralilja' => [
+            'nr' => '01',
+            'client' => 'Salon Auralilja',
+            'title' => 'Fra salonen til sociale medier',
+            'teaser' => 'Her kan du se, hvordan jeg arbejder med billeder og grafik for Salon Auralilja.',
+            'categories' => ['grafisk-design', 'content-creation'],
+            'cover' => 'Auralilja _Case_forsidebillede.jpg',
+            'cover_width' => 1080,
+            'cover_height' => 800,
+            'review' => null,
+        ],
+        'hus-og-have-avisen' => [
+            'nr' => '02',
+            'client' => 'Hus & Have Avisen',
+            'title' => 'Opdatering af avisens hjemmeside',
+            'teaser' => 'Her viser jeg mit arbejde med at skabe overblik på forsiden.',
+            'categories' => ['website'],
+            'cover' => 'Hus_og_have_avisen _Case_forsidebillede.jpg',
+            'cover_width' => 1080,
+            'cover_height' => 800,
+            'review' => null,
+        ],
+        'hair-by-knop' => [
+            'nr' => '03',
+            'client' => 'Hair by Knop',
+            'title' => 'Salonens arbejde på sociale medier',
+            'teaser' => 'Her kan du se, hvordan jeg præsenterer salonens behandlinger og resultater.',
+            'categories' => ['social-media-management'],
+            'cover' => 'Hair-by-Knop-Case-forsidebillede.jpg',
+            'cover_width' => 1080,
+            'cover_height' => 800,
+            'review' => null,
+        ],
+        'venstre-kandidat' => [
+            'nr' => '04',
+            'client' => 'Venstre-kandidat',
+            'title' => 'Grafisk materiale til valgkamp',
+            'teaser' => 'Her viser jeg eksempler på de tryksager, jeg har sat op til kampagnen.',
+            'categories' => ['grafisk-design'],
+            'cover' => 'Venstre _Case_forsidebillede.jpg',
+            'cover_width' => 1080,
+            'cover_height' => 800,
+            'review' => null,
+        ],
+        'carcoaters' => [
+            'nr' => '05',
+            'client' => 'CarCoaters',
+            'title' => 'Grafisk opsætning af flyers',
+            'teaser' => 'Her kan du se, hvordan jeg har arbejdet med sæsonens budskaber på tryk.',
+            'categories' => ['grafisk-design'],
+            'cover' => 'CarCoaters _Case_forsidebillede.jpg',
+            'cover_width' => 1080,
+            'cover_height' => 800,
+            'review' => null,
+        ],
+        'tina-lau' => [
+            'nr' => '06',
+            'client' => 'Tina Lau',
+            'title' => 'Køberrådgivning på sociale medier',
+            'teaser' => 'Her viser jeg eksempler på, hvordan jeg formidler boligkøb til førstegangskøbere.',
+            'categories' => ['social-media-management'],
+            'cover' => 'Tina_Lau _Case_forsidebillede.jpg',
+            'cover_width' => 1080,
+            'cover_height' => 800,
+            'review' => null,
+        ],
+    ],
+];

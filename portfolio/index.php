@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/includes/helpers.php';
 
+$data = require __DIR__ . '/data/projects.php';
+$categories = $data['categories'];
+
 $pageTitle = 'Portfolio – Emma Dyhr Tønnesen';
 $activeNav = 'portfolio';
 $linkedinUrl = '';
@@ -74,6 +77,17 @@ include __DIR__ . '/includes/header.php';
         <?php if ($linkedinUrl !== ''): ?>
           <a href="<?= e($linkedinUrl) ?>" target="_blank" rel="noopener">LinkedIn</a>
         <?php endif; ?>
+      </div>
+    </div>
+  </section>
+
+  <section id="portfolio" class="pf-projects" aria-labelledby="portfolio-title">
+    <div class="wrap">
+      <h2 id="portfolio-title">Portfolio</h2>
+      <div class="project-grid">
+        <?php foreach ($data['projects'] as $id => $project): ?>
+          <?php include __DIR__ . '/includes/project-card.php'; ?>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
