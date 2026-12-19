@@ -1,13 +1,99 @@
 <?php
 declare(strict_types=1);
 
-// Trin 8 – fælles skabelon for seks cases valgt med ?id=...
-
 require __DIR__ . '/includes/helpers.php';
 
+$data = require __DIR__ . '/data/projects.php';
+$id = $_GET['id'] ?? '';
+$project = is_string($id) ? ($data['projects'][$id] ?? null) : null;
 $activeNav = 'projekt';
+
+if ($project === null) {
+    http_response_code(404);
+    $pageTitle = 'Projektet findes ikke';
+    $pageDescription = 'Find et andet projekt i portfolioen.';
+} else {
+    $pageTitle = $project['title'] . ' – ' . $project['client'] . ' | Portfolio';
+    $pageDescription = $project['teaser'];
+
+    // Tags og ydelser følger de samme kategorier som filtrene på forsiden.
+    $services = [];
+    foreach ($project['categories'] as $slug) {
+        $services[] = $data['categories'][$slug];
+    }
+    $facts = $project['facts'];
+    $facts['Ydelser'] = implode(' · ', $services);
+}
+
 include __DIR__ . '/includes/head.php';
 include __DIR__ . '/includes/header.php';
 ?>
-<main id="indhold" class="wrap" tabindex="-1"></main>
+<main id="indhold" tabindex="-1">
+  <?php if ($project === null): ?>
+    <section class="project-intro">
+      <div class="wrap">
+        <h1><?= e($pageTitle) ?></h1>
+        <p>Jeg kunne ikke finde det projekt, du leder efter.</p>
+        <a class="text-link" href="/portfolio/">Tilbage til portfolio</a>
+      </div>
+    </section>
+  <?php else: ?>
+    <section class="project-intro">
+      <div class="wrap">
+        <nav class="small" aria-label="Brødkrumme">
+          <ol>
+            <li><a href="/portfolio/">Portfolio</a></li>
+            <li aria-current="page"><span aria-hidden="true">›</span> <?= e($project['client']) ?></li>
+          </ol>
+        </nav>
+        <p class="eyebrow"><?= e($project['client']) ?></p>
+        <h1><?= e($project['title']) ?></h1>
+        <ul class="project-tags">
+          <?php foreach ($services as $service): ?>
+            <li><?= e($service) ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <p><?= e($project['teaser']) ?></p>
+      </div>
+    </section>
+
+    <figure class="project-cover wrap">
+      <img src="<?= e(image_url($project['cover'])) ?>"
+           width="<?= e((string) $project['cover_width']) ?>" height="<?= e((string) $project['cover_height']) ?>"
+           fetchpriority="high" alt="<?= e('Coverbillede for ' . $project['client']) ?>">
+      <?php if ($project['cover_caption'] !== ''): ?>
+        <figcaption class="small"><?= e($project['cover_caption']) ?></figcaption>
+      <?php endif; ?>
+    </figure>
+
+    <section class="project-facts">
+      <div class="wrap">
+        <h2>Projektinformation</h2>
+        <dl>
+          <?php foreach ($facts as $label => $value): ?>
+            <?php if ($value !== ''): ?>
+              <div>
+                <dt><?= e($label) ?></dt>
+                <dd><?= e($value) ?></dd>
+              </div>
+            <?php endif; ?>
+          <?php endforeach; ?>
+          <?php if ($project['website'] !== ''): ?>
+            <div>
+              <dt>Se kunden</dt>
+              <dd><a href="<?= e($project['website']) ?>" target="_blank" rel="noopener"><?= e(parse_url($project['website'], PHP_URL_HOST)) ?></a></dd>
+            </div>
+          <?php endif; ?>
+        </dl>
+      </div>
+    </section>
+
+    <?php render_editorial('Opgaven', $project['task']); ?>
+    <?php render_editorial('Sådan greb jeg opgaven an', $project['approach']); ?>
+    <!-- Resultatet: trin 9 -->
+    <?php render_editorial('Det tog jeg med mig', ['Min læring' => $project['learning']]); ?>
+    <!-- Anmeldelse og navigation: trin 10 -->
+  <?php endif; ?>
+  <?php include __DIR__ . '/includes/contact.php'; ?>
+</main>
 <?php include __DIR__ . '/includes/footer.php'; ?>
