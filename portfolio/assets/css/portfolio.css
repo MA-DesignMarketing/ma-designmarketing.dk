@@ -69,3 +69,62 @@
 .portfolio-page .style-sample { padding-block: 2rem; }
 .portfolio-page .style-sample > * + * { margin-top: 1rem; }
 .portfolio-page .sample-buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+/* Spring navigationen over med tastaturet. */
+.portfolio-page .skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 11;
+  transform: translateY(-150%);
+  background: white;
+  color: var(--pf-dark);
+  padding: 0.75rem 1rem;
+}
+.portfolio-page .skip-link:focus { transform: none; }
+.portfolio-page #indhold { scroll-margin-top: 6rem; }
+.portfolio-page .nav-links [aria-current] { font-weight: 700; }
+.portfolio-page .nav-toggle { display: none; }
+.portfolio-page .nav-toggle span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Uden JavaScript står alle links synligt under knapperne. */
+@media (width < 1101px) {
+  .portfolio-page .nav:not(.has-toggle) { position: static; }
+  .portfolio-page .nav .wrap { gap: 0.5rem; }
+  .portfolio-page .nav-actions { margin-left: auto; gap: 0.4rem; }
+  .portfolio-page .nav nav { order: 1; }
+  .portfolio-page .nav:not(.has-toggle) nav { width: 100%; }
+  .portfolio-page .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: white;
+    border: 1px solid var(--line);
+  }
+  .portfolio-page .nav-links a { display: block; padding: 0.8rem 1.5rem; }
+  .portfolio-page .has-toggle .nav-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .portfolio-page .has-toggle:not(.is-open) .nav-links { display: none; }
+  .portfolio-page .is-open .nav-links {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+  }
+  .portfolio-page .is-open .nav-links a:focus-visible { outline-offset: -5px; }
+}

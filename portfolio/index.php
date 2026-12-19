@@ -4,9 +4,11 @@ declare(strict_types=1);
 require __DIR__ . '/includes/helpers.php';
 
 $pageTitle = 'Portfolio – Emma Dyhr Tønnesen';
+$activeNav = 'portfolio';
 include __DIR__ . '/includes/head.php';
+include __DIR__ . '/includes/header.php';
 ?>
-<main class="wrap">
+<main id="indhold" class="wrap" tabindex="-1">
   <!-- Stilprøven erstattes af heroen i trin 4. -->
   <div class="style-sample">
     <p class="eyebrow">Salon Auralilja</p>
@@ -23,5 +25,4 @@ include __DIR__ . '/includes/head.php';
     </div>
   </div>
 </main>
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>
